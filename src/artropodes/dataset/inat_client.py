@@ -28,16 +28,23 @@ class INatClient:
     def __init__(
         self,
         min_interval: float = 1.0,
-        max_retries: int = 6,
+        max_retries: int = 10,
         timeout: float = 60.0,
         session: requests.Session | None = None,
     ):
         self.min_interval = min_interval
         self.max_retries = max_retries
         self.timeout = timeout
-        self.session = session or requests.Session()
+        self._sessao_propria = session is None
+        self.session = session or self._nova_sessao()
         self.session.headers.setdefault("User-Agent", USER_AGENT)
         self._last_request = 0.0
+
+    @staticmethod
+    def _nova_sessao() -> requests.Session:
+        s = requests.Session()
+        s.headers["User-Agent"] = USER_AGENT
+        return s
 
     def _wait(self) -> None:
         elapsed = time.monotonic() - self._last_request
@@ -56,13 +63,17 @@ class INatClient:
                 resp = self.session.get(url, params=params, timeout=self.timeout)
             except requests.RequestException as e:
                 last_error = e
+                # Conexões reaproveitadas podem ficar quebradas (ex.: SSL EOF): recomeça.
+                if self._sessao_propria:
+                    self.session.close()
+                    self.session = self._nova_sessao()
             else:
                 if resp.status_code == 200:
                     return resp.json()
                 last_error = INatError(f"HTTP {resp.status_code}: {resp.text[:200]}")
                 if resp.status_code < 500 and resp.status_code != 429:
                     raise last_error
-            backoff = min(60.0, 2.0 * 2**attempt)
+            backoff = min(120.0, 2.0 * 2**attempt)
             log.warning("Falha em %s (%s); nova tentativa em %.0fs", path, last_error, backoff)
             time.sleep(backoff)
         raise INatError(f"Falha após {self.max_retries} tentativas em {path}: {last_error}")

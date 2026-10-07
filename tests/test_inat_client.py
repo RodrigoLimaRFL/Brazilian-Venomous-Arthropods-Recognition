@@ -25,6 +25,9 @@ class FakeSession:
         self.calls.append((url, dict(params or {})))
         return self.responses.pop(0)
 
+    def close(self):
+        pass
+
 
 def make_client(responses):
     session = FakeSession(responses)
@@ -83,3 +86,19 @@ def test_api_real():
     assert taxa[48137]["name"] == "Loxosceles"
     obs = list(client.iter_observations(limit=3, taxon_id=48137, place_id=6878))
     assert len(obs) == 3 and obs[0]["id"] < obs[1]["id"]
+
+
+def test_recria_sessao_propria_apos_erro_de_conexao(monkeypatch):
+    import requests
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    client = INatClient(min_interval=0)
+    sessoes = []
+
+    class Quebrada(FakeSession):
+        def get(self, *a, **k):
+            raise requests.ConnectionError("SSL EOF")
+
+    client.session = Quebrada([])
+    monkeypatch.setattr(INatClient, "_nova_sessao", staticmethod(lambda: sessoes.append(1) or FakeSession([FakeResponse(200, {"total_results": 2})])))
+    assert client.count_observations() == 2
+    assert len(sessoes) == 1
