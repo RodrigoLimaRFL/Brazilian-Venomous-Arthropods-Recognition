@@ -66,9 +66,12 @@ class FakeClient:
     def iter_observations(self, limit=None, **params):
         return iter(self.domesticas if "project_id" in params else self.todas)
 
-    def random_observations(self, **params):
-        page, self.aleatorias = self.aleatorias[:3], self.aleatorias[3:]
-        return page
+    def id_range(self, **params):
+        ids = [o["id"] for o in self.todas]
+        return (min(ids), max(ids)) if ids else None
+
+    def observations_after(self, id_above, n, **params):
+        return [o for o in sorted(self.todas, key=lambda o: o["id"]) if o["id"] > id_above][:n]
 
 
 def test_limite_mantem_todas_as_domesticas():

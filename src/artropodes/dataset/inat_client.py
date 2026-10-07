@@ -109,10 +109,21 @@ class INatClient:
                 return
             id_above = results[-1]["id"]
 
-    def random_observations(self, **params) -> list[dict]:
-        """Uma página (até 200) de observações em ordem aleatória."""
+    def id_range(self, **params) -> tuple[int, int] | None:
+        """Menor e maior id das observações que atendem aos filtros."""
         params = {k: v for k, v in params.items() if k not in ("page", "order", "order_by")}
-        return self.get("observations", **params, order_by="random", per_page=MAX_PER_PAGE)["results"]
+        ext = []
+        for ordem in ("asc", "desc"):
+            res = self.get("observations", **params, order=ordem, order_by="id", per_page=1)["results"]
+            if not res:
+                return None
+            ext.append(res[0]["id"])
+        return ext[0], ext[1]
+
+    def observations_after(self, id_above: int, n: int, **params) -> list[dict]:
+        """As `n` primeiras observações com id > `id_above` que atendem aos filtros."""
+        params = {k: v for k, v in params.items() if k not in ("page", "order", "order_by")}
+        return self.get("observations", **params, id_above=id_above, order="asc", order_by="id", per_page=n)["results"]
 
     def get_taxa(self, ids) -> dict[int, dict]:
         """Busca táxons (com ancestrais) por id, em lotes de 30."""
