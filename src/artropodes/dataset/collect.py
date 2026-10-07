@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import random
 from collections.abc import Iterable
+from pathlib import Path
 
 import pandas as pd
 
@@ -231,14 +232,31 @@ def enriquecer_taxonomia(client: INatClient, df: pd.DataFrame) -> pd.DataFrame:
     return df.join(tax, on="taxon_id")
 
 
-def coletar(client: INatClient, cfg: Config, classes: list[str] | None = None) -> pd.DataFrame:
-    rng = random.Random(cfg.seed)
-    todos: list[dict] = []
+def coletar(
+    client: INatClient,
+    cfg: Config,
+    classes: list[str] | None = None,
+    checkpoints: str | Path | None = None,
+) -> pd.DataFrame:
+    """Coleta todas as classes. Com `checkpoints`, cada classe é salva em
+    `<checkpoints>/<classe>.parquet` e reaproveitada se já existir (permite retomar)."""
+    partes: list[pd.DataFrame] = []
     for classe in cfg.classes:
         if classes and classe.nome not in classes:
             continue
-        todos.extend(coletar_classe(client, cfg, classe, rng))
-    df = pd.DataFrame(todos)
+        arq = Path(checkpoints) / f"{classe.nome}.parquet" if checkpoints else None
+        if arq is not None and arq.exists():
+            log.info("%s: usando checkpoint %s", classe.nome, arq)
+            partes.append(pd.read_parquet(arq))
+            continue
+        # Semente por classe: o sorteio de uma classe não depende das anteriores.
+        rng = random.Random(f"{cfg.seed}-{classe.nome}")
+        parte = pd.DataFrame(coletar_classe(client, cfg, classe, rng))
+        if arq is not None:
+            arq.parent.mkdir(parents=True, exist_ok=True)
+            parte.to_parquet(arq, index=False)
+        partes.append(parte)
+    df = pd.concat(partes, ignore_index=True)
     # Uma observação não pode estar em duas classes: descarta as ambíguas.
     dup = df["observation_id"].duplicated(keep=False)
     if dup.any():

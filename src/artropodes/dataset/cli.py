@@ -2,7 +2,7 @@
 
 Etapas (cada uma lê a saída da anterior em data/metadados):
   contar      -> mostra quantas observações (totais e domésticas) há por classe
-  coletar     -> observacoes.parquet
+  coletar     -> observacoes.parquet (checkpoint por classe em classes/; apague para recoletar)
   baixar      -> baixadas.parquet (+ imagens em data/imagens)
   deduplicar  -> dedup.parquet
   dividir     -> final.parquet + relatorio_split.txt
@@ -50,7 +50,7 @@ def cmd_contar(cfg: Config, args) -> None:
 
 
 def cmd_coletar(cfg: Config, args) -> None:
-    df = collect.coletar(INatClient(), cfg, args.classes)
+    df = collect.coletar(INatClient(), cfg, args.classes, checkpoints=_meta(cfg, "classes"))
     df.to_parquet(_meta(cfg, "observacoes.parquet"), index=False)
     print(df.groupby(["classe", "domestico"]).size().unstack(fill_value=0).to_string())
 

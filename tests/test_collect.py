@@ -89,3 +89,15 @@ def test_outro_filtra_excluidos():
     regs = collect.coletar_classe(FakeClient(todas, []), cfg([alvo, classe]), classe, random.Random(0))
     assert len(regs) == 4
     assert all(r["observation_id"] % 2 == 0 for r in regs)
+
+
+def test_coletar_usa_checkpoints(tmp_path, monkeypatch):
+    classe = Classe("x", "G", "alvo", True, {"taxon_id": 1}, limite=3)
+    c = cfg([classe])
+    todas = [obs(i, user=i) for i in range(1, 10)]
+    monkeypatch.setattr(collect, "enriquecer_taxonomia", lambda client, df: df)
+    a = collect.coletar(FakeClient(todas, []), c, checkpoints=tmp_path)
+    assert (tmp_path / "x.parquet").exists()
+    # segunda chamada não consulta a API
+    b = collect.coletar(FakeClient([], []), c, checkpoints=tmp_path)
+    assert sorted(a["observation_id"]) == sorted(b["observation_id"])
