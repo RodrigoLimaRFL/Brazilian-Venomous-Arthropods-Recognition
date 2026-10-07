@@ -9,3 +9,4 @@ data/
 
 # Draft do projeto
 *.pdf
+*.egg-info/
