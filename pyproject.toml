@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "artropodes"
+version = "0.1.0"
+description = "Reconhecimento de artrópodes brasileiros peçonhentos"
+requires-python = ">=3.10"
+dependencies = [
+    "requests",
+    "pyyaml",
+    "pillow",
+    "imagehash",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "datasets>=4",
+    "huggingface_hub",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
