@@ -1,0 +1,111 @@
+# Configuração da montagem do dataset de artrópodes peçonhentos a partir do iNaturalist.
+# Ids de táxons/projetos/lugares são os do iNaturalist (https://www.inaturalist.org).
+
+seed: 42
+
+# Filtros aplicados a todas as consultas
+filtros_comuns:
+  place_id: 6878            # Brasil
+  quality_grade: research   # identificação confirmada pela comunidade
+  photos: true
+
+# Licenças aceitas (verificadas na foto usada, e não só na observação)
+licencas: [cc0, cc-by, cc-by-nc]
+
+# Tamanho das fotos baixadas: large = lado maior até 1024 px
+tamanho_foto: large
+
+# Máximo de observações por classe (as domésticas são sempre mantidas)
+limite_por_classe: 2000
+
+classes:
+  # --- Alvos (peçonhentos) ---
+  - {nome: loxosceles, grupo: aranhas, papel: alvo, peconhento: true, filtros: {taxon_id: 48137}}
+  - {nome: phoneutria, grupo: aranhas, papel: alvo, peconhento: true, filtros: {taxon_id: 53388}}
+  - {nome: latrodectus, grupo: aranhas, papel: alvo, peconhento: true, filtros: {taxon_id: 47370}}
+  - {nome: tityus, grupo: escorpioes, papel: alvo, peconhento: true, filtros: {taxon_id: 119890}}
+  # Lonomia: apenas observações anotadas com Life Stage = Larva (term 1, valor 6)
+  - {nome: lonomia, grupo: lagartas, papel: alvo, peconhento: true, filtros: {taxon_id: 85106, term_id: 1, term_value_id: 6}}
+  - {nome: scolopendra, grupo: lacraias, papel: alvo, peconhento: true, filtros: {taxon_id: 53765}}
+  # Abelhas: família Apidae exceto Meliponini (abelhas sem ferrão, que são distratoras)
+  - {nome: abelhas, grupo: himenopteros, papel: alvo, peconhento: true, filtros: {taxon_id: 47221, without_taxon_id: 200106}}
+  - {nome: vespas, grupo: himenopteros, papel: alvo, peconhento: true, filtros: {taxon_id: 52747}}      # Vespidae
+  - {nome: formigas, grupo: himenopteros, papel: alvo, peconhento: true, filtros: {taxon_id: 47336}}    # Formicidae
+
+  # --- Distratores (inofensivos e morfologicamente semelhantes) ---
+  - {nome: pholcidae, grupo: aranhas, papel: distrator, peconhento: false, filtros: {taxon_id: 47823}}
+  - {nome: lycosidae, grupo: aranhas, papel: distrator, peconhento: false, filtros: {taxon_id: 47416}}
+  - {nome: bothriurus, grupo: escorpioes, papel: distrator, peconhento: false, filtros: {taxon_id: 372078}}
+  # Lagartas não urticantes: larvas de Lepidoptera exceto Saturniidae, Megalopygidae e Limacodidae
+  - {nome: lagartas_nao_urticantes, grupo: lagartas, papel: distrator, peconhento: false,
+     filtros: {taxon_id: 47157, term_id: 1, term_value_id: 6, without_taxon_id: [47918, 84186, 84165]}}
+  - {nome: diplopoda, grupo: lacraias, papel: distrator, peconhento: false, filtros: {taxon_id: 47735}}
+  - {nome: syrphidae, grupo: himenopteros, papel: distrator, peconhento: false, filtros: {taxon_id: 49995}}
+  - {nome: meliponini, grupo: himenopteros, papel: distrator, peconhento: false, filtros: {taxon_id: 200106}}
+
+  # --- Outro: artrópodes aleatórios do Brasil que não atendem aos filtros de nenhuma classe acima ---
+  - {nome: outro, grupo: outro, papel: outro, peconhento: false, limite: 5000, filtros: {taxon_id: 47120}}
+
+# Fontes de observações de contexto doméstico ("fotos tiradas de casa")
+domestico:
+  projetos:
+    # Never Home Alone
+    - 24237    # Never Home Alone: The Wild Life of Homes
+    - 32193    # Never Home Alone @ NCSU
+    # Projetos brasileiros de casa
+    - 97316    # Biodiversidade de casa (Renata Xavier & Tomaz Melo)
+    - 186335   # Biodiversidade selvagem Casa dos Oliveiras
+    - 18574    # Os bichos da minha casa
+    - 87492    # Espécies da casa do Jeffin
+    - 130508   # "Invertebrados de minha casa" - BIZ0213
+    - 292371   # BIZ0213 NOT - Invertebrados na Minha Casa
+    - 139460   # Invertebrados da minha casa (2022) - Grupo 7N
+    - 172294   # Invertebrados na minha casa - G9
+    - 196410   # Inver na minha casa GIILC
+    - 239074   # Invertebrados da minha casa
+    - 241369   # Grupo 8 - Integral - Invertebrados da minha casa
+    - 242790   # Invertebrados da minha casa (2025)
+    - 282419   # Inver da nossa casa
+    - 283811   # Invertebrados da minha casa (2026)
+    - 285581   # Invertebrados na Minha Casa - noturno
+    - 288595   # Invertebrados na (nossa) minha casa
+    - 289695   # Invertebrados noturnos na nossa casa
+    - 291379   # Inver da minha casa 2026 - Grupo 8
+    - 295512   # Projeto Invertebrados na Minha Casa
+    - 295733   # PCC Invertebrados da Minha Casa 2026
+    - 298794   # PCC - invertebrados na minha casa
+    - 299398   # Invertebrados de minha casa - Grupo 4
+    # Projetos brasileiros de quintal
+    - 74752    # Quintal de Casa - Colombo/PR
+    - 161765   # Quintal de casa
+    - 120770   # História natural do meu quintal
+    - 258192   # A biodiversidade do meu quintal
+    - 218883   # bichos do meu quintal
+    - 126471   # Que abelha é essa no seu quintal?
+  campos:
+    - {nome: "This organism was found inside, right?", valores: ["Yes"]}
+    - {nome: "Indoors or Outdoors", valores: ["Indoors"]}
+    - {nome: "Found indoors", valores: ["yes"]}
+    - {nome: "indoors?", valores: ["yes"]}
+    - {nome: "Encountered/Nesting Indoors or Outdoors?", valores: ["Encountered indoors", "Nesting indoors (climate controlled)"]}
+
+split:
+  # Proporções por observador das fotos não domésticas. Todas as fotos domésticas vão
+  # para o split extra test_casa (e seus observadores não aparecem nos demais).
+  proporcoes: {train: 0.70, validation: 0.15, test: 0.15}
+
+dedup:
+  distancia_max: 4   # distância de Hamming máxima entre pHashes de 64 bits
+
+download:
+  threads: 4
+  gb_por_hora: 4.0   # o iNaturalist pede < 5 GB/h de mídia
+
+hub:
+  repo_id: RodrigoLimaRFL/artropodes-peconhentos-br
+  privado: true
+
+# Diretórios locais (ignorados pelo git)
+dados:
+  metadados: data/metadados
+  imagens: data/imagens
