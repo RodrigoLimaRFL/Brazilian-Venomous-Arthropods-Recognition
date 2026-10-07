@@ -6,8 +6,10 @@ Para cada classe:
   3. mantém todas as domésticas e sorteia (semente fixa) até `limite` observações
      não domésticas; o limite vale só para as não domésticas.
 
-A classe "outro" é amostrada com `order_by=random` dentre os artrópodes do Brasil,
-descartando no cliente os que pertencem a táxons-alvo/distratores.
+A classe "outro" é amostrada por janelas aleatórias de id dentre os artrópodes do
+Brasil (sorteia-se um id entre o menor e o maior e pegam-se as observações seguintes),
+descartando no cliente as que atendem aos filtros de alguma outra classe.
+(`order_by=random` da API não serve: ela devolve a mesma página em cache.)
 Usa-se apenas a primeira foto de cada observação, e somente se a licença dela for aberta.
 """
 
@@ -38,8 +40,10 @@ LIFE_STAGES = {
     16: "subimago",
 }
 
-# Páginas aleatórias seguidas sem nenhuma observação nova antes de desistir.
-MAX_PAGINAS_SEM_NOVIDADE = 10
+# Observações tomadas a cada id sorteado na amostragem da classe "outro".
+OBS_POR_JANELA = 5
+# Janelas seguidas sem nenhuma observação nova antes de desistir.
+MAX_JANELAS_SEM_NOVIDADE = 50
 
 
 def parametros_classe(cfg: Config, classe: Classe) -> dict:
@@ -179,7 +183,7 @@ def coletar_classe(client: INatClient, cfg: Config, classe: Classe, rng: random.
 
     vagas = classe.limite
     if classe.outro:
-        candidatos = _amostrar_outro(client, cfg, classe, params, set(registros), vagas)
+        candidatos = _amostrar_outro(client, cfg, classe, params, set(registros), vagas, rng)
     else:
         candidatos = []
         for obs in client.iter_observations(**params):
@@ -195,15 +199,19 @@ def coletar_classe(client: INatClient, cfg: Config, classe: Classe, rng: random.
     return list(registros.values())
 
 
-def _amostrar_outro(client, cfg, classe, params, ja_vistos: set[int], vagas: int | None) -> list[dict]:
+def _amostrar_outro(client, cfg, classe, params, ja_vistos: set[int], vagas: int | None, rng) -> list[dict]:
     if vagas is None:
         raise ValueError("A classe 'outro' precisa de um limite")
+    faixa = client.id_range(**params)
+    if faixa is None:
+        return []
     vistos = set(ja_vistos)
     out: list[dict] = []
     sem_novidade = 0
-    while len(out) < vagas and sem_novidade < MAX_PAGINAS_SEM_NOVIDADE:
+    while len(out) < vagas and sem_novidade < MAX_JANELAS_SEM_NOVIDADE:
         novos = 0
-        for obs in client.random_observations(**params):
+        inicio = rng.randint(faixa[0] - 1, faixa[1] - 1)
+        for obs in client.observations_after(inicio, OBS_POR_JANELA, **params):
             if obs["id"] in vistos:
                 continue
             vistos.add(obs["id"])

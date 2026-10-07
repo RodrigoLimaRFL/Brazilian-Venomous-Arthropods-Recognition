@@ -40,8 +40,10 @@ baixadas são puladas.
    Usa só a primeira foto de cada observação, e só se a licença *da foto* for aberta.
    Inclui todas as observações domésticas e sorteia (semente fixa) até o limite de
    observações não domésticas da classe (2000; 5000 para "outro"). A classe "outro" é
-   amostrada aleatoriamente entre os artrópodes do Brasil que não atendem aos filtros
-   de nenhuma outra classe. Ordem, família, gênero e espécie vêm dos ancestrais do
+   amostrada entre os artrópodes do Brasil que não atendem aos filtros de nenhuma
+   outra classe, sorteando ids entre o menor e o maior e pegando as 5 observações
+   seguintes a cada sorteio (o `order_by=random` da API devolve sempre a mesma
+   página, em cache). Ordem, família, gênero e espécie vêm dos ancestrais do
    táxon.
 2. **Download** (`download.py`): fotos no tamanho `large` (lado maior até 1024 px),
    com limite de banda (4 GB/h; o iNaturalist pede < 5 GB/h).
