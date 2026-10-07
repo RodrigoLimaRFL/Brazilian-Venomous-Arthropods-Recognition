@@ -1,0 +1,13 @@
+requests
+pyyaml
+pillow
+imagehash
+numpy
+pandas
+pyarrow
+datasets>=4
+huggingface_hub
+tqdm
+
+[dev]
+pytest
