@@ -1,0 +1,11 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dados gerados (imagens e metadados intermediários)
+data/
+
+# Draft do projeto
+*.pdf
