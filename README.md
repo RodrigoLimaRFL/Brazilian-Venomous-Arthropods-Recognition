@@ -38,8 +38,8 @@ baixadas são puladas.
 1. **Coleta** (`collect.py`): para cada classe, consulta a API do iNaturalist com
    `place_id=6878` (Brasil), `quality_grade=research` e licenças CC0/CC-BY/CC-BY-NC.
    Usa só a primeira foto de cada observação, e só se a licença *da foto* for aberta.
-   Mantém todas as observações domésticas e completa com uma amostra aleatória
-   (semente fixa) até o limite da classe (2000; 5000 para "outro"). A classe "outro" é
+   Inclui todas as observações domésticas e sorteia (semente fixa) até o limite de
+   observações não domésticas da classe (2000; 5000 para "outro"). A classe "outro" é
    amostrada aleatoriamente entre os artrópodes do Brasil que não atendem aos filtros
    de nenhuma outra classe. Ordem, família, gênero e espécie vêm dos ancestrais do
    táxon.

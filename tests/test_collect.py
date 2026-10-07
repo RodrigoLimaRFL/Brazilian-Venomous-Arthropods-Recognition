@@ -77,7 +77,7 @@ def test_limite_mantem_todas_as_domesticas():
     dom = [obs(3, projetos=[9]), obs(4, projetos=[9])]
     regs = collect.coletar_classe(FakeClient(todas, dom), cfg([classe], projetos=[9]), classe, random.Random(0))
     ids = {r["observation_id"] for r in regs}
-    assert len(regs) == 5 and {3, 4} <= ids
+    assert len(regs) == 7 and {3, 4} <= ids  # 2 domésticas + limite de 5 não domésticas
     assert sum(r["domestico"] for r in regs) == 2
     assert all(r["photo_url"].endswith("large.jpg") for r in regs)
 

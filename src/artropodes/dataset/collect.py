@@ -3,8 +3,8 @@
 Para cada classe:
   1. busca as observações de contexto doméstico (projetos/campos configurados);
   2. lista todas as observações que atendem aos filtros (país, qualidade, licença);
-  3. mantém todas as domésticas e completa com uma amostra aleatória (semente fixa)
-     até o limite da classe.
+  3. mantém todas as domésticas e sorteia (semente fixa) até `limite` observações
+     não domésticas; o limite vale só para as não domésticas.
 
 A classe "outro" é amostrada com `order_by=random` dentre os artrópodes do Brasil,
 descartando no cliente os que pertencem a táxons-alvo/distratores.
@@ -176,7 +176,7 @@ def coletar_classe(client: INatClient, cfg: Config, classe: Classe, rng: random.
             registros[obs["id"]] = registro(obs, classe, foto, fontes)
     n_dom = len(registros)
 
-    vagas = None if classe.limite is None else max(0, classe.limite - n_dom)
+    vagas = classe.limite
     if classe.outro:
         candidatos = _amostrar_outro(client, cfg, classe, params, set(registros), vagas)
     else:
