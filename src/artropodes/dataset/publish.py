@@ -108,8 +108,8 @@ Brasileiros Peçonhentos* (SCC0287 - Mineração de Dados Não Estruturados).
   `licenca` e `atribuicao`.
 - Imagens no tamanho `{cfg.tamanho_foto}` do iNaturalist (lado maior até 1024 px), sem
   redimensionamento/normalização (feitos no treino conforme o modelo).
-- Limite de observações por classe: {limites}; as observações domésticas são sempre
-  mantidas.
+- Limite de observações **não domésticas** por classe: {limites}. Todas as
+  observações domésticas encontradas são incluídas além desse limite.
 - Duplicatas removidas por hash perceptual (pHash, distância de Hamming <= {cfg.dedup.get('distancia_max')}).
 - Divisão **por observador**: um mesmo observador nunca aparece em dois splits.
 - `train` / `validation` / `test`: fotos não domésticas, divididas por observador em

@@ -15,7 +15,7 @@ licencas: [cc0, cc-by, cc-by-nc]
 # Tamanho das fotos baixadas: large = lado maior até 1024 px
 tamanho_foto: large
 
-# Máximo de observações por classe (as domésticas são sempre mantidas)
+# Máximo de observações NÃO domésticas por classe (as domésticas são todas incluídas)
 limite_por_classe: 2000
 
 classes:
