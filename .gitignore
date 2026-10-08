@@ -10,3 +10,12 @@ data/
 # Draft do projeto
 *.pdf
 *.egg-info/
+
+# Artefatos de compilação do LaTeX
+latex/*.aux
+latex/*.bbl
+latex/*.blg
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.synctex.gz
