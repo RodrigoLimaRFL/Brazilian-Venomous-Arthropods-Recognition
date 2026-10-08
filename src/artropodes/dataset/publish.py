@@ -110,7 +110,8 @@ Brasileiros Peçonhentos* (SCC0287 - Mineração de Dados Não Estruturados).
   redimensionamento/normalização (feitos no treino conforme o modelo).
 - Limite de observações **não domésticas** por classe: {limites}. Todas as
   observações domésticas encontradas são incluídas além desse limite.
-- Duplicatas removidas por hash perceptual (pHash, distância de Hamming <= {cfg.dedup.get('distancia_max')}).
+- Duplicatas removidas por hash perceptual (pHash, distância de Hamming <= {cfg.dedup.get('distancia_max')}),
+  confirmadas por correlação >= {cfg.dedup.get('correlacao_min')} entre as imagens reduzidas a 64x64.
 - Divisão **por observador**: um mesmo observador nunca aparece em dois splits.
 - `train` / `validation` / `test`: fotos não domésticas, divididas por observador em
   {proporcoes}, estratificadas por classe.

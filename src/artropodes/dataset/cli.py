@@ -63,7 +63,7 @@ def cmd_baixar(cfg: Config, args) -> None:
 
 def cmd_deduplicar(cfg: Config, args) -> None:
     df = pd.read_parquet(_meta(cfg, "baixadas.parquet"))
-    out = dedup.deduplicar(df, cfg.dedup["distancia_max"])
+    out = dedup.deduplicar(df, **cfg.dedup)
     out.to_parquet(_meta(cfg, "dedup.parquet"), index=False)
 
 

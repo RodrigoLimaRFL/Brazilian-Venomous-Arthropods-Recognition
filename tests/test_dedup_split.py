@@ -83,3 +83,19 @@ def test_split_reprodutivel():
     a, _ = split.dividir(df, P, seed=3)
     b, _ = split.dividir(df, P, seed=3)
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_confirmar_pares(tmp_path):
+    # Animais pequenos e diferentes sobre o mesmo fundo liso (falso positivo típico do pHash)
+    from PIL import ImageDraw
+    arqs = []
+    for k, forma in enumerate(["ellipse", "rectangle"]):
+        img = Image.new("L", (256, 256), 200)
+        d = ImageDraw.Draw(img)
+        getattr(d, forma)((110 + 8 * k, 100, 150, 160 - 10 * k), fill=30)
+        arqs.append(str(tmp_path / f"{k}.png"))
+        img.save(arqs[-1])
+    Image.open(arqs[0]).resize((512, 512)).save(tmp_path / "0_grande.png")
+    arqs.append(str(tmp_path / "0_grande.png"))
+    assert dedup.confirmar_pares(arqs, [(0, 1)], 0.95) == []          # imagens diferentes
+    assert dedup.confirmar_pares(arqs, [(0, 2)], 0.95) == [(0, 2)]    # cópia redimensionada
