@@ -95,7 +95,8 @@ split:
   proporcoes: {train: 0.70, validation: 0.15, test: 0.15}
 
 dedup:
-  distancia_max: 4   # distância de Hamming máxima entre pHashes de 64 bits
+  distancia_max: 4      # candidatos: distância de Hamming <= 4 entre pHashes de 64 bits
+  correlacao_min: 0.95  # confirmação: correlação das imagens 64x64 em cinza
 
 download:
   threads: 4

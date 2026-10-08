@@ -1,7 +1,10 @@
 """Remoção de imagens duplicadas por hash perceptual (pHash).
 
-Duas imagens são duplicatas se a distância de Hamming entre seus pHashes de 64 bits
-for <= `distancia_max`. Os pares formam grupos (componentes conexas); de cada grupo:
+Pares candidatos são os de distância de Hamming <= `distancia_max` entre os pHashes
+de 64 bits. Como fotos diferentes de um animal pequeno sobre fundo liso (ex.: parede)
+costumam ter pHashes quase iguais, cada candidato é confirmado pela correlação de
+Pearson entre as imagens em tons de cinza reduzidas a 64x64 (>= `correlacao_min`).
+Os pares confirmados formam grupos (componentes conexas); de cada grupo:
   - se todas as imagens têm a mesma classe, mantém-se uma (preferindo a doméstica e,
     depois, a de menor observation_id);
   - se as classes divergem, o rótulo é ambíguo e o grupo inteiro é descartado.
@@ -39,6 +42,26 @@ def pares_proximos(hashes: np.ndarray, distancia_max: int, bloco: int = 512) -> 
     return pares
 
 
+def _vetor(arquivo: str) -> np.ndarray:
+    with Image.open(arquivo) as img:
+        v = np.asarray(img.convert("L").resize((64, 64), Image.BILINEAR), dtype=np.float32).ravel()
+    v = v - v.mean()
+    n = np.linalg.norm(v)
+    return v / n if n else v
+
+
+def confirmar_pares(arquivos, pares, correlacao_min: float) -> list[tuple[int, int]]:
+    """Mantém os pares cujas imagens têm correlação >= correlacao_min."""
+    cache: dict[int, np.ndarray] = {}
+
+    def vetor(i):
+        if i not in cache:
+            cache[i] = _vetor(arquivos[i])
+        return cache[i]
+
+    return [(i, j) for i, j in pares if float(vetor(i) @ vetor(j)) >= correlacao_min]
+
+
 def _componentes(n: int, pares) -> np.ndarray:
     pai = list(range(n))
 
@@ -55,12 +78,13 @@ def _componentes(n: int, pares) -> np.ndarray:
     return np.array([raiz(i) for i in range(n)])
 
 
-def deduplicar(df: pd.DataFrame, distancia_max: int = 4) -> pd.DataFrame:
+def deduplicar(df: pd.DataFrame, distancia_max: int = 4, correlacao_min: float = 0.95) -> pd.DataFrame:
     df = df.reset_index(drop=True).copy()
     if "phash" not in df:
         df["phash"] = [format(phash(a), "016x") for a in tqdm(df["arquivo"], desc="phash")]
     hashes = np.array([int(h, 16) for h in df["phash"]], dtype=np.uint64)
-    pares = pares_proximos(hashes, distancia_max)
+    candidatos = pares_proximos(hashes, distancia_max)
+    pares = confirmar_pares(df["arquivo"].tolist(), candidatos, correlacao_min)
     df["_grupo"] = _componentes(len(df), pares)
 
     manter = []
@@ -75,7 +99,8 @@ def deduplicar(df: pd.DataFrame, distancia_max: int = 4) -> pd.DataFrame:
             manter.append(melhor)
     out = df.loc[sorted(manter)].drop(columns="_grupo").reset_index(drop=True)
     log.info(
-        "Dedup: %d -> %d imagens (%d pares próximos, %d descartadas por rótulos conflitantes)",
-        len(df), len(out), len(pares), descartadas_ambiguas,
+        "Dedup: %d -> %d imagens (%d candidatos por pHash, %d confirmados, "
+        "%d descartadas por rótulos conflitantes)",
+        len(df), len(out), len(candidatos), len(pares), descartadas_ambiguas,
     )
     return out

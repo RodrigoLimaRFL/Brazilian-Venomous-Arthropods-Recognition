@@ -47,7 +47,9 @@ baixadas são puladas.
    táxon.
 2. **Download** (`download.py`): fotos no tamanho `large` (lado maior até 1024 px),
    com limite de banda (4 GB/h; o iNaturalist pede < 5 GB/h).
-3. **Deduplicação** (`dedup.py`): pHash com distância de Hamming <= 4. Em cada grupo
+3. **Deduplicação** (`dedup.py`): candidatos por pHash (distância de Hamming <= 4),
+   confirmados por correlação >= 0,95 entre as imagens reduzidas a 64x64 (o pHash sozinho
+   confunde fotos diferentes de animais pequenos sobre fundo liso). Em cada grupo
    de duplicatas fica uma imagem (preferindo a doméstica); grupos com classes
    diferentes são descartados por terem rótulo ambíguo.
 4. **Divisão** (`split.py`), sempre por observador:
