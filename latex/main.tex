@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{placeins}  % \FloatBarrier: mantém figuras/tabelas dentro da sua seção
 \usepackage[alf]{abntex2cite}  % citações e referências ABNT (autor-data)
 
 % Marcador de pendências (informação ou fonte faltando)
@@ -93,7 +94,7 @@ Os rótulos serão organizados de forma hierárquica (grupo, gênero e espécie)
 
 O conjunto de dados resultante foi construído a partir de 30.321 observações, coletadas em outubro de 2026, utilizando-se uma imagem por observação (a primeira fotografia, desde que com licença aberta). Para cada classe, foram sorteadas até 2.000 observações não domésticas (5.000 para a classe ``outro''), além de todas as observações de contexto doméstico disponíveis. As imagens foram baixadas no tamanho \textit{large} do iNaturalist, cujo lado maior tem até 1.024 pixels (limite atingido por 94,6\% das imagens), totalizando 12,7~GB. As duplicatas foram identificadas por \textit{hash} perceptual (pHash) e confirmadas pela correlação entre as imagens reduzidas, pois fotografias diferentes de animais pequenos sobre fundos lisos produzem \textit{hashes} quase idênticos: dos 502 pares candidatos apontados pelo pHash, apenas 35 eram duplicatas reais, e 35 imagens foram removidas.
 
-Foram consideradas domésticas as observações pertencentes a projetos do iNaturalist dedicados à fauna de residências (como o \textit{Never Home Alone} e projetos brasileiros do tipo ``Invertebrados da minha casa'' e ``Quintal de casa'') ou marcadas com campos de observação que indicam que o animal foi encontrado dentro de casa. Como esse tipo de observação é escasso, o conjunto foi dividido em quatro subconjuntos: treino, validação e teste, com 70\%, 15\% e 15\% das observações não domésticas, divididos por observador e estratificados por classe, e o teste doméstico, com todas as fotografias domésticas. Para evitar vazamento, os observadores com fotografias domésticas aparecem apenas no teste doméstico, e as suas 875 fotografias não domésticas foram descartadas. O conjunto final possui 29.411 imagens de 6.205 observadores, distribuídas conforme a Tabela \ref{tab:estatisticas}.
+Foram consideradas domésticas as observações pertencentes a projetos do iNaturalist dedicados à fauna de residências (como o \textit{Never Home Alone} e projetos brasileiros do tipo ``Invertebrados da minha casa'' e ``Quintal de casa'') ou marcadas com campos de observação que indicam que o animal foi encontrado dentro de casa. Como esse tipo de observação é escasso, o conjunto foi dividido em quatro subconjuntos: treino, validação e teste, com 70\%, 15\% e 15\% das observações não domésticas, divididos por observador e estratificados por classe, e o teste doméstico, com todas as fotografias domésticas. Para evitar vazamento, os observadores com fotografias domésticas aparecem apenas no teste doméstico, e as suas 875 fotografias não domésticas foram descartadas. O conjunto final possui 29.411 imagens de 6.205 observadores, distribuídas conforme a Tabela \ref{tab:estatisticas} e a Figura \ref{fig:imagens_classe}.
 
 \begin{table}[htb]
   \centering
@@ -133,20 +134,39 @@ Foram consideradas domésticas as observações pertencentes a projetos do iNatu
   \fonte{Elaborado pelo autor.}
 \end{table}
 
-\pendente{Gráfico de barras, em escala logarítmica, com o número de imagens por classe, empilhado por subconjunto (treino, validação, teste e teste doméstico).}
+\begin{figure}[htb]
+  \centering
+  \caption{Número de imagens por classe, por subconjunto.}
+  \label{fig:imagens_classe}
+  \includegraphics[width=\textwidth]{images/imagens_por_classe.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
 
 O conjunto é fortemente desbalanceado. Enquanto a classe ``outro'' possui 7.485 imagens, \textit{Lonomia} possui apenas 11, pois são raras as observações de larvas desse gênero com o estágio de vida anotado; \textit{Scolopendra} (182), \textit{Bothriurus} (284) e \textit{Loxosceles} (487) também são pouco representados. Além disso, algumas classes são dominadas por uma única espécie: \textit{Latrodectus geometricus} corresponde a 95,1\% das imagens de \textit{Latrodectus}, \textit{Scolopendra viridicornis} a 92,3\% das de \textit{Scolopendra} e \textit{Apis mellifera} a 70,9\% das de abelhas. Em 98,7\% das imagens, o táxon está identificado em nível de espécie ou inferior.
 
-A contribuição dos observadores segue uma distribuição de cauda longa: a mediana é de uma imagem por observador, e 3.328 observadores contribuíram com uma única imagem, mas os 10\% mais ativos respondem por 64,4\% das imagens, e um único observador contribuiu com 1.683 (5,7\% do total). Essa concentração reforça a necessidade da divisão por observador.
+A contribuição dos observadores segue uma distribuição de cauda longa: a mediana é de uma imagem por observador, e 3.328 observadores contribuíram com uma única imagem, mas os 10\% mais ativos respondem por 64,4\% das imagens, e um único observador contribuiu com 1.683 (5,7\% do total), como mostra a Figura \ref{fig:observadores}. Essa concentração reforça a necessidade da divisão por observador.
 
-\pendente{Histograma, em escala log-log, do número de imagens por observador (ou curva de Lorenz da contribuição dos observadores).}
+\begin{figure}[htb]
+  \centering
+  \caption{Concentração das imagens por observador: proporção acumulada das imagens em função da proporção acumulada dos observadores, ordenados do que mais contribuiu ao que menos contribuiu.}
+  \label{fig:observadores}
+  \includegraphics[width=\textwidth]{images/concentracao_observadores.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
 
-O teste doméstico possui 3.262 imagens de 148 observadores, mas é menos representativo que os demais subconjuntos: 81,5\% das suas imagens pertencem à classe ``outro'', apenas 275 pertencem a classes-alvo, e um único observador contribuiu com 51,6\% delas. \textit{Scolopendra} não possui nenhuma imagem doméstica, e \textit{Lonomia}, \textit{Bothriurus}, \textit{Phoneutria}, \textit{Loxosceles} e \textit{Tityus} possuem no máximo cinco cada. Assim, as métricas por classe nesse subconjunto terão alta variância para a maioria das classes peçonhentas.
+O teste doméstico possui 3.262 imagens de 148 observadores, mas é menos representativo que os demais subconjuntos: 81,5\% das suas imagens pertencem à classe ``outro'', apenas 275 pertencem a classes-alvo, e um único observador contribuiu com 51,6\% delas (Figura \ref{fig:testes}). \textit{Scolopendra} não possui nenhuma imagem doméstica, e \textit{Lonomia}, \textit{Bothriurus}, \textit{Phoneutria}, \textit{Loxosceles} e \textit{Tityus} possuem no máximo cinco cada. Assim, as métricas por classe nesse subconjunto terão alta variância para a maioria das classes peçonhentas.
 
-\pendente{Gráfico de barras comparando a proporção de imagens de cada classe no teste por observador e no teste doméstico.}
+\begin{figure}[htb]
+  \centering
+  \caption{Proporção das imagens de cada classe no teste por observador e no teste doméstico.}
+  \label{fig:testes}
+  \includegraphics[width=\textwidth]{images/proporcao_testes.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
 
 Quanto às licenças, 74,6\% das imagens são CC-BY-NC, 22,2\% são CC-BY e 3,3\% são CC0. Por conter imagens CC-BY-NC, o conjunto só pode ser utilizado para fins não comerciais, e a atribuição de cada imagem, armazenada nos metadados, deve ser preservada.
 
+\FloatBarrier
 \subsection{Arquitetura do Modelo}
 O sistema proposto é composto por quatro etapas. Na primeira, um detector YOLO localiza o artrópode na imagem e gera um recorte, o que reduz a influência do fundo. O uso de YOLO para localizar e classificar grandes grupos de artrópodes em fotografias foi avaliado por \citeonline{stark2023yolo}, que obtiveram acurácia entre 93\% e 97\% em oito grupos taxonômicos, o que justifica seu uso como etapa de localização.
 
