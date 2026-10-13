@@ -61,6 +61,14 @@ baixadas são puladas.
    hierárquicos, licença, atribuição, observador, fontes domésticas etc.) e cartão do
    dataset.
 
+## Gráficos do draft
+
+```bash
+python scripts/graficos_dataset.py   # gera latex/images/*.pdf a partir de data/metadados/final.parquet
+```
+
+Usa a fonte Latin Modern (a mesma do documento LaTeX), lida da instalação do TeX.
+
 ## Classes
 
 | Grupo | Alvos (peçonhentos) | Distratores |
