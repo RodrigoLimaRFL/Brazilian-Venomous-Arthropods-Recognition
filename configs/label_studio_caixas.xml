@@ -1,0 +1,18 @@
+<!--
+  Configuração do projeto do Label Studio para as caixas delimitadoras.
+  Uma classe ("artrópode"); cada caixa pode ser marcada como "grupo" (aglomerado denso).
+  Caixa sem a marcação = indivíduo. Regras em docs/guia_anotacao.md.
+-->
+<View>
+  <Header value="Classe da observação: $classe" size="5"/>
+  <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+  <RectangleLabels name="caixa" toName="image" strokeWidth="2" canRotate="false">
+    <Label value="artrópode" background="#2a78d6" hotkey="1"/>
+  </RectangleLabels>
+  <View visibleWhen="region-selected">
+    <Choices name="tipo" toName="image" perRegion="true" choice="multiple" showInline="true">
+      <Choice value="grupo" hotkey="g"/>
+    </Choices>
+  </View>
+  <HyperText name="link" value="&lt;a href='$observation_url' target='_blank'&gt;Abrir observação no iNaturalist&lt;/a&gt;" inline="true"/>
+</View>
