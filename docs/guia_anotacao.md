@@ -3,6 +3,18 @@
 Uma única classe: **artrópode**. O objetivo é que o detector (YOLO) localize qualquer
 artrópode na foto, para que o recorte seja classificado pelo BioCLIP 2.
 
+## Montagem do projeto no Label Studio
+
+1. Inicie o servidor com `scripts\label_studio.cmd` e abra http://localhost:8080.
+2. Crie o projeto: em *Labeling Setup → Custom template → Code*, cole
+   `configs/label_studio_caixas.xml`; em *Data Import*, envie
+   `data/anotacao/gabarito/tarefas.json` (gerado por `python -m artropodes.anotacao.gabarito`).
+3. Em *Settings → Cloud Storage → Add Source Storage*, adicione um armazenamento
+   **Local files** com o caminho absoluto da pasta `data\imagens`. Sem isso, as imagens não
+   carregam. **Não clique em "Sync Storage"**: isso importaria todas as imagens da pasta
+   como tarefas.
+4. Ao terminar, exporte em *Export → JSON* e salve como `data/anotacao/gabarito/export.json`.
+
 ## O que marcar
 
 - **Todos os artrópodes visíveis**, não apenas o da observação (ex.: a presa da aranha,
