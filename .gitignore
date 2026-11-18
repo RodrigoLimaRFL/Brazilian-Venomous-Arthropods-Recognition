@@ -22,3 +22,4 @@ latex/*.synctex.gz
 !latex/images/*.pdf
 .venv-ls/
 .claude/
+.venv-det/

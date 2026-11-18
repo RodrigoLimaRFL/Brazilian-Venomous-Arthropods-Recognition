@@ -11,8 +11,6 @@ documento (16 cm), para que o tamanho da fonte no PDF corresponda ao do texto.
 from __future__ import annotations
 
 import argparse
-import shutil
-import subprocess
 from pathlib import Path
 
 import matplotlib
@@ -22,90 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
 from matplotlib.ticker import FuncFormatter, MultipleLocator  # noqa: E402
 
-# Paleta categórica (ordem fixa, validada para daltonismo) e tokens de texto/superfície
-AZUL, LARANJA, VERDE_AGUA, AMARELO = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
-TEXTO, TEXTO_SEC, TEXTO_MUDO = "#0b0b0b", "#52514e", "#8a8984"
-GRADE, SUPERFICIE = "#e4e3df", "#ffffff"
-
-LARGURA_TEXTO = 16 / 2.54  # polegadas (A4 com margens de 3 cm e 2 cm)
-
-ROTULOS = {
-    "loxosceles": ("Loxosceles", True), "phoneutria": ("Phoneutria", True),
-    "latrodectus": ("Latrodectus", True), "tityus": ("Tityus", True),
-    "lonomia": (r"$\mathit{Lonomia}$ (larvas)", False), "scolopendra": ("Scolopendra", True),
-    "abelhas": ("Abelhas", False), "vespas": ("Vespas", False), "formigas": ("Formigas", False),
-    "pholcidae": ("Pholcidae", True), "lycosidae": ("Lycosidae", True), "bothriurus": ("Bothriurus", True),
-    "lagartas_nao_urticantes": ("Lagartas não urticantes", False), "diplopoda": ("Diplópodes", False),
-    "syrphidae": ("Syrphidae", True), "meliponini": ("Meliponini", True), "outro": ("Outro", False),
-}
-ORDEM = list(ROTULOS)
-PAPEIS = {"alvo": "Alvos (peçonhentos)", "distrator": "Distratores", "outro": "Outro"}
-SPLITS = [("train", "Treino", AZUL), ("validation", "Validação", LARANJA),
-          ("test", "Teste", VERDE_AGUA), ("test_casa", "Teste doméstico", AMARELO)]
-
-
-def numero(x: float, casas: int = 0) -> str:
-    """Formata no padrão brasileiro: 1.234,5"""
-    s = f"{x:,.{casas}f}"
-    return s.replace(",", "X").replace(".", ",").replace("X", ".")
-
-
-def configurar_fonte() -> str:
-    kpse = shutil.which("kpsewhich")
-    arquivos = []
-    for nome in ("lmroman10-regular.otf", "lmroman10-italic.otf", "lmroman10-bold.otf", "lmroman10-bolditalic.otf"):
-        caminho = subprocess.run([kpse, nome], capture_output=True, text=True).stdout.strip() if kpse else ""
-        if not caminho:
-            raise SystemExit(f"Fonte {nome} não encontrada (instale o pacote lm do TeX).")
-        arquivos.append(caminho)
-    for a in arquivos:
-        font_manager.fontManager.addfont(a)
-    familia = font_manager.FontProperties(fname=arquivos[0]).get_name()
-    plt.rcParams.update({
-        "font.family": familia,
-        "font.size": 10,
-        "mathtext.fontset": "custom",
-        "mathtext.rm": familia,
-        "mathtext.it": f"{familia}:italic",
-        "mathtext.bf": f"{familia}:bold",
-        "axes.unicode_minus": False,
-        "text.color": TEXTO,
-        "axes.labelcolor": TEXTO_SEC,
-        "axes.edgecolor": GRADE,
-        "axes.linewidth": 0.8,
-        "axes.facecolor": SUPERFICIE,
-        "figure.facecolor": SUPERFICIE,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": False,
-        "grid.color": GRADE,
-        "grid.linewidth": 0.6,
-        "grid.linestyle": "-",
-        "xtick.color": TEXTO_SEC,
-        "ytick.color": TEXTO_SEC,
-        "xtick.major.size": 0,
-        "ytick.major.size": 0,
-        "xtick.major.pad": 4,
-        "ytick.major.pad": 4,
-        "legend.frameon": False,
-        "legend.fontsize": 9.5,
-        "pdf.fonttype": 3,  # Type 3: compatível com todos os leitores (OTF/CFF em Type 42 gera PDF inválido)
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.03,
-    })
-    return familia
-
-
-def _rotulos_classes(ax, classes, ypos):
-    ax.set_yticks(ypos)
-    ax.set_yticklabels([ROTULOS[c][0] for c in classes])
-    for tick, c in zip(ax.get_yticklabels(), classes):
-        if ROTULOS[c][1] is True:
-            tick.set_fontstyle("italic")
-        tick.set_color(TEXTO)
+from artropodes.graficos import (  # noqa: E402
+    AZUL, LARANJA, LARGURA_TEXTO, ORDEM, PAPEIS, SPLITS, SUPERFICIE, TEXTO, TEXTO_MUDO, TEXTO_SEC,
+    configurar_fonte, numero, rotulos_classes,
+)
 
 
 def _posicoes_por_papel(df_classes: pd.Series):
@@ -150,7 +70,7 @@ def grafico_imagens_por_classe(df: pd.DataFrame, saida: Path) -> None:
 
     _titulos_grupos(ax, inicio)
 
-    _rotulos_classes(ax, ORDEM, ypos)
+    rotulos_classes(ax, ORDEM, ypos)
     ax.invert_yaxis()
     ax.set_ylim(ypos.max() + 0.6, -1.4)
     ax.set_xlim(0, esquerda.max() * 1.1)
@@ -236,7 +156,7 @@ def grafico_proporcao_testes(df: pd.DataFrame, saida: Path) -> None:
 
     _titulos_grupos(ax, inicio)
 
-    _rotulos_classes(ax, ORDEM, ypos)
+    rotulos_classes(ax, ORDEM, ypos)
     ax.invert_yaxis()
     ax.set_ylim(ypos.max() + 0.6, -1.4)
     ax.set_xlim(0, 90)
