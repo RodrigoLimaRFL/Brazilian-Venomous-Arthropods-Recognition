@@ -1,0 +1,6 @@
+split,aceita,gabarito,revisar,imagens,% aceita
+train,14507,163,3314,17984,80.7
+validation,3271,37,790,4098,79.8
+test,3238,0,829,4067,79.6
+test_casa,2667,0,595,3262,81.8
+total,23683,200,5528,29411,80.5
