@@ -1,92 +1,92 @@
 limiar,cobertura,acuracia,aceitas,regra
-0.05,1.0,0.405,200,Grounding DINO (base) sozinho
-0.06,1.0,0.495,200,Grounding DINO (base) sozinho
-0.07,1.0,0.57,200,Grounding DINO (base) sozinho
-0.08,1.0,0.625,200,Grounding DINO (base) sozinho
-0.09,1.0,0.655,200,Grounding DINO (base) sozinho
-0.1,1.0,0.675,200,Grounding DINO (base) sozinho
-0.11,1.0,0.72,200,Grounding DINO (base) sozinho
-0.12,1.0,0.735,200,Grounding DINO (base) sozinho
-0.13,1.0,0.765,200,Grounding DINO (base) sozinho
-0.14,1.0,0.785,200,Grounding DINO (base) sozinho
-0.15,1.0,0.815,200,Grounding DINO (base) sozinho
-0.16,1.0,0.825,200,Grounding DINO (base) sozinho
-0.17,1.0,0.825,200,Grounding DINO (base) sozinho
-0.18,1.0,0.83,200,Grounding DINO (base) sozinho
-0.19,1.0,0.855,200,Grounding DINO (base) sozinho
-0.2,1.0,0.86,200,Grounding DINO (base) sozinho
-0.21,1.0,0.865,200,Grounding DINO (base) sozinho
-0.22,1.0,0.87,200,Grounding DINO (base) sozinho
-0.23,1.0,0.87,200,Grounding DINO (base) sozinho
-0.24,1.0,0.865,200,Grounding DINO (base) sozinho
-0.25,1.0,0.865,200,Grounding DINO (base) sozinho
-0.26,1.0,0.87,200,Grounding DINO (base) sozinho
-0.27,1.0,0.87,200,Grounding DINO (base) sozinho
-0.28,1.0,0.87,200,Grounding DINO (base) sozinho
-0.29,1.0,0.875,200,Grounding DINO (base) sozinho
-0.3,0.995,0.8793969849246231,199,Grounding DINO (base) sozinho
-0.31,0.995,0.8793969849246231,199,Grounding DINO (base) sozinho
-0.32,0.995,0.8844221105527639,199,Grounding DINO (base) sozinho
-0.33,0.995,0.8844221105527639,199,Grounding DINO (base) sozinho
-0.34,0.995,0.8894472361809045,199,Grounding DINO (base) sozinho
-0.35,0.995,0.8894472361809045,199,Grounding DINO (base) sozinho
-0.36,0.995,0.8944723618090452,199,Grounding DINO (base) sozinho
-0.37,0.995,0.8944723618090452,199,Grounding DINO (base) sozinho
-0.38,0.985,0.8934010152284264,197,Grounding DINO (base) sozinho
-0.39,0.975,0.9025641025641026,195,Grounding DINO (base) sozinho
-0.4,0.97,0.9072164948453608,194,Grounding DINO (base) sozinho
-0.41,0.965,0.9067357512953368,193,Grounding DINO (base) sozinho
-0.42,0.965,0.9067357512953368,193,Grounding DINO (base) sozinho
-0.43,0.955,0.9057591623036649,191,Grounding DINO (base) sozinho
-0.44,0.945,0.91005291005291,189,Grounding DINO (base) sozinho
-0.45,0.945,0.91005291005291,189,Grounding DINO (base) sozinho
-0.46,0.93,0.9139784946236559,186,Grounding DINO (base) sozinho
-0.47,0.92,0.9184782608695652,184,Grounding DINO (base) sozinho
-0.48,0.92,0.9184782608695652,184,Grounding DINO (base) sozinho
-0.49,0.905,0.9171270718232044,181,Grounding DINO (base) sozinho
-0.5,0.88,0.9261363636363636,176,Grounding DINO (base) sozinho
-0.51,0.87,0.9252873563218391,174,Grounding DINO (base) sozinho
-0.52,0.87,0.9252873563218391,174,Grounding DINO (base) sozinho
-0.53,0.865,0.9248554913294798,173,Grounding DINO (base) sozinho
-0.54,0.86,0.9244186046511628,172,Grounding DINO (base) sozinho
-0.55,0.855,0.9239766081871345,171,Grounding DINO (base) sozinho
-0.56,0.855,0.9239766081871345,171,Grounding DINO (base) sozinho
-0.57,0.85,0.9294117647058824,170,Grounding DINO (base) sozinho
-0.58,0.845,0.9289940828402367,169,Grounding DINO (base) sozinho
-0.59,0.835,0.9341317365269461,167,Grounding DINO (base) sozinho
-0.6,0.825,0.9333333333333333,165,Grounding DINO (base) sozinho
-0.61,0.815,0.9386503067484663,163,Grounding DINO (base) sozinho
-0.62,0.815,0.9386503067484663,163,Grounding DINO (base) sozinho
-0.63,0.815,0.9386503067484663,163,Grounding DINO (base) sozinho
-0.64,0.815,0.9447852760736196,163,Grounding DINO (base) sozinho
-0.65,0.81,0.9506172839506173,162,Grounding DINO (base) sozinho
-0.66,0.81,0.9506172839506173,162,Grounding DINO (base) sozinho
-0.67,0.8,0.95,160,Grounding DINO (base) sozinho
-0.68,0.78,0.9615384615384616,156,Grounding DINO (base) sozinho
-0.69,0.775,0.967741935483871,155,Grounding DINO (base) sozinho
-0.7,0.775,0.967741935483871,155,Grounding DINO (base) sozinho
-0.71,0.77,0.9675324675324676,154,Grounding DINO (base) sozinho
-0.72,0.765,0.9673202614379085,153,Grounding DINO (base) sozinho
-0.73,0.755,0.9668874172185431,151,Grounding DINO (base) sozinho
-0.74,0.755,0.9668874172185431,151,Grounding DINO (base) sozinho
-0.75,0.75,0.9666666666666667,150,Grounding DINO (base) sozinho
-0.76,0.745,0.9664429530201343,149,Grounding DINO (base) sozinho
-0.77,0.74,0.9662162162162162,148,Grounding DINO (base) sozinho
-0.78,0.735,0.9659863945578231,147,Grounding DINO (base) sozinho
-0.79,0.715,0.972027972027972,143,Grounding DINO (base) sozinho
-0.8,0.69,0.9710144927536232,138,Grounding DINO (base) sozinho
-0.81,0.68,0.9705882352941176,136,Grounding DINO (base) sozinho
-0.82,0.67,0.9701492537313433,134,Grounding DINO (base) sozinho
-0.83,0.635,0.968503937007874,127,Grounding DINO (base) sozinho
-0.84,0.61,0.9754098360655737,122,Grounding DINO (base) sozinho
-0.85,0.575,0.9739130434782609,115,Grounding DINO (base) sozinho
-0.86,0.56,0.9732142857142857,112,Grounding DINO (base) sozinho
-0.87,0.54,0.9814814814814815,108,Grounding DINO (base) sozinho
-0.88,0.515,0.9805825242718447,103,Grounding DINO (base) sozinho
-0.89,0.49,0.9795918367346939,98,Grounding DINO (base) sozinho
-0.9,0.475,0.9789473684210527,95,Grounding DINO (base) sozinho
-0.91,0.425,0.9882352941176471,85,Grounding DINO (base) sozinho
-0.92,0.395,0.9873417721518988,79,Grounding DINO (base) sozinho
-0.93,0.365,0.9863013698630136,73,Grounding DINO (base) sozinho
-0.94,0.3,1.0,60,Grounding DINO (base) sozinho
-0.95,0.19,1.0,38,Grounding DINO (base) sozinho
+0.05,0.095,0.8421052631578947,19,OWLv2 (base) + OWLv2 (large)
+0.06,0.125,0.76,25,OWLv2 (base) + OWLv2 (large)
+0.07,0.16,0.8125,32,OWLv2 (base) + OWLv2 (large)
+0.08,0.19,0.8421052631578947,38,OWLv2 (base) + OWLv2 (large)
+0.09,0.24,0.8541666666666666,48,OWLv2 (base) + OWLv2 (large)
+0.1,0.27,0.8333333333333334,54,OWLv2 (base) + OWLv2 (large)
+0.11,0.305,0.8032786885245902,61,OWLv2 (base) + OWLv2 (large)
+0.12,0.36,0.7777777777777778,72,OWLv2 (base) + OWLv2 (large)
+0.13,0.36,0.8055555555555556,72,OWLv2 (base) + OWLv2 (large)
+0.14,0.4,0.8125,80,OWLv2 (base) + OWLv2 (large)
+0.15,0.41,0.8170731707317073,82,OWLv2 (base) + OWLv2 (large)
+0.16,0.42,0.8333333333333334,84,OWLv2 (base) + OWLv2 (large)
+0.17,0.435,0.8505747126436781,87,OWLv2 (base) + OWLv2 (large)
+0.18,0.435,0.8735632183908046,87,OWLv2 (base) + OWLv2 (large)
+0.19,0.44,0.8863636363636364,88,OWLv2 (base) + OWLv2 (large)
+0.2,0.445,0.898876404494382,89,OWLv2 (base) + OWLv2 (large)
+0.21,0.445,0.9213483146067416,89,OWLv2 (base) + OWLv2 (large)
+0.22,0.47,0.925531914893617,94,OWLv2 (base) + OWLv2 (large)
+0.23,0.49,0.9387755102040817,98,OWLv2 (base) + OWLv2 (large)
+0.24,0.495,0.9393939393939394,99,OWLv2 (base) + OWLv2 (large)
+0.25,0.525,0.9428571428571428,105,OWLv2 (base) + OWLv2 (large)
+0.26,0.54,0.9444444444444444,108,OWLv2 (base) + OWLv2 (large)
+0.27,0.55,0.9363636363636364,110,OWLv2 (base) + OWLv2 (large)
+0.28,0.565,0.9380530973451328,113,OWLv2 (base) + OWLv2 (large)
+0.29,0.585,0.9401709401709402,117,OWLv2 (base) + OWLv2 (large)
+0.3,0.615,0.9349593495934959,123,OWLv2 (base) + OWLv2 (large)
+0.31,0.625,0.936,125,OWLv2 (base) + OWLv2 (large)
+0.32,0.635,0.937007874015748,127,OWLv2 (base) + OWLv2 (large)
+0.33,0.635,0.937007874015748,127,OWLv2 (base) + OWLv2 (large)
+0.34,0.645,0.9302325581395349,129,OWLv2 (base) + OWLv2 (large)
+0.35,0.66,0.9166666666666666,132,OWLv2 (base) + OWLv2 (large)
+0.36,0.67,0.9328358208955224,134,OWLv2 (base) + OWLv2 (large)
+0.37,0.68,0.9411764705882353,136,OWLv2 (base) + OWLv2 (large)
+0.38,0.69,0.9420289855072463,138,OWLv2 (base) + OWLv2 (large)
+0.39,0.695,0.9496402877697842,139,OWLv2 (base) + OWLv2 (large)
+0.4,0.695,0.9568345323741008,139,OWLv2 (base) + OWLv2 (large)
+0.41,0.7,0.9571428571428572,140,OWLv2 (base) + OWLv2 (large)
+0.42,0.705,0.9574468085106383,141,OWLv2 (base) + OWLv2 (large)
+0.43,0.71,0.9577464788732394,142,OWLv2 (base) + OWLv2 (large)
+0.44,0.725,0.9517241379310345,145,OWLv2 (base) + OWLv2 (large)
+0.45,0.73,0.958904109589041,146,OWLv2 (base) + OWLv2 (large)
+0.46,0.72,0.9722222222222222,144,OWLv2 (base) + OWLv2 (large)
+0.47,0.72,0.9722222222222222,144,OWLv2 (base) + OWLv2 (large)
+0.48,0.725,0.9655172413793104,145,OWLv2 (base) + OWLv2 (large)
+0.49,0.73,0.958904109589041,146,OWLv2 (base) + OWLv2 (large)
+0.5,0.72,0.9583333333333334,144,OWLv2 (base) + OWLv2 (large)
+0.51,0.715,0.958041958041958,143,OWLv2 (base) + OWLv2 (large)
+0.52,0.72,0.9513888888888888,144,OWLv2 (base) + OWLv2 (large)
+0.53,0.7,0.95,140,OWLv2 (base) + OWLv2 (large)
+0.54,0.705,0.950354609929078,141,OWLv2 (base) + OWLv2 (large)
+0.55,0.705,0.950354609929078,141,OWLv2 (base) + OWLv2 (large)
+0.56,0.695,0.9496402877697842,139,OWLv2 (base) + OWLv2 (large)
+0.57,0.685,0.9416058394160584,137,OWLv2 (base) + OWLv2 (large)
+0.58,0.675,0.9481481481481482,135,OWLv2 (base) + OWLv2 (large)
+0.59,0.67,0.9402985074626866,134,OWLv2 (base) + OWLv2 (large)
+0.6,0.66,0.9393939393939394,132,OWLv2 (base) + OWLv2 (large)
+0.61,0.655,0.9465648854961832,131,OWLv2 (base) + OWLv2 (large)
+0.62,0.65,0.9461538461538461,130,OWLv2 (base) + OWLv2 (large)
+0.63,0.635,0.952755905511811,127,OWLv2 (base) + OWLv2 (large)
+0.64,0.615,0.967479674796748,123,OWLv2 (base) + OWLv2 (large)
+0.65,0.605,0.9669421487603306,121,OWLv2 (base) + OWLv2 (large)
+0.66,0.595,0.9747899159663865,119,OWLv2 (base) + OWLv2 (large)
+0.67,0.595,0.9747899159663865,119,OWLv2 (base) + OWLv2 (large)
+0.68,0.58,0.9827586206896551,116,OWLv2 (base) + OWLv2 (large)
+0.69,0.575,0.9826086956521739,115,OWLv2 (base) + OWLv2 (large)
+0.7,0.57,0.9824561403508771,114,OWLv2 (base) + OWLv2 (large)
+0.71,0.56,0.9821428571428571,112,OWLv2 (base) + OWLv2 (large)
+0.72,0.545,0.9908256880733946,109,OWLv2 (base) + OWLv2 (large)
+0.73,0.525,0.9904761904761905,105,OWLv2 (base) + OWLv2 (large)
+0.74,0.505,0.9900990099009901,101,OWLv2 (base) + OWLv2 (large)
+0.75,0.5,0.99,100,OWLv2 (base) + OWLv2 (large)
+0.76,0.48,0.9895833333333334,96,OWLv2 (base) + OWLv2 (large)
+0.77,0.455,0.989010989010989,91,OWLv2 (base) + OWLv2 (large)
+0.78,0.42,1.0,84,OWLv2 (base) + OWLv2 (large)
+0.79,0.39,1.0,78,OWLv2 (base) + OWLv2 (large)
+0.8,0.375,1.0,75,OWLv2 (base) + OWLv2 (large)
+0.81,0.345,1.0,69,OWLv2 (base) + OWLv2 (large)
+0.82,0.335,1.0,67,OWLv2 (base) + OWLv2 (large)
+0.83,0.3,1.0,60,OWLv2 (base) + OWLv2 (large)
+0.84,0.275,1.0,55,OWLv2 (base) + OWLv2 (large)
+0.85,0.265,1.0,53,OWLv2 (base) + OWLv2 (large)
+0.86,0.235,1.0,47,OWLv2 (base) + OWLv2 (large)
+0.87,0.215,1.0,43,OWLv2 (base) + OWLv2 (large)
+0.88,0.18,1.0,36,OWLv2 (base) + OWLv2 (large)
+0.89,0.16,1.0,32,OWLv2 (base) + OWLv2 (large)
+0.9,0.14,1.0,28,OWLv2 (base) + OWLv2 (large)
+0.91,0.12,1.0,24,OWLv2 (base) + OWLv2 (large)
+0.92,0.095,1.0,19,OWLv2 (base) + OWLv2 (large)
+0.93,0.08,1.0,16,OWLv2 (base) + OWLv2 (large)
+0.94,0.065,1.0,13,OWLv2 (base) + OWLv2 (large)
+0.95,0.05,1.0,10,OWLv2 (base) + OWLv2 (large)
