@@ -151,12 +151,13 @@ def grafico_pr(curvas: dict, avaliacoes: dict, saida: Path) -> None:
 def grafico_recall_classes(recalls: pd.DataFrame, saida: Path) -> None:
     classes = [c for c in ORDEM if c in recalls.index]
     y = np.arange(len(classes))
-    fig, ax = plt.subplots(figsize=(LARGURA_TEXTO, 5.2))
-    # cada modelo numa sub-linha, para que valores iguais não se sobreponham
+    # cada modelo numa sub-linha, para que valores iguais não se sobreponham;
+    # com mais modelos, a figura cresce para manter os pontos separados
     n = len(recalls.columns)
-    deslocamentos = np.linspace(-0.24, 0.24, n) if n > 1 else [0.0]
+    fig, ax = plt.subplots(figsize=(LARGURA_TEXTO, 5.2 if n <= 3 else 6.8))
+    deslocamentos = np.linspace(-0.33, 0.33, n) if n > 1 else [0.0]
     for modelo, dy in zip(recalls.columns, deslocamentos):
-        ax.scatter(recalls.loc[classes, modelo] * 100, y + dy, s=34, color=CORES[modelo], edgecolor=SUPERFICIE,
+        ax.scatter(recalls.loc[classes, modelo] * 100, y + dy, s=30 if n <= 3 else 24, color=CORES[modelo], edgecolor=SUPERFICIE,
                    linewidth=1.2, zorder=3, label=NOMES[modelo])
     for i in y[:-1]:
         ax.axhline(i + 0.5, color="#f0efec", linewidth=0.8, zorder=0)
