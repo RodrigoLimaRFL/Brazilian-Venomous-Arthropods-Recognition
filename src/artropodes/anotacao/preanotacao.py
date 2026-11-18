@@ -13,6 +13,8 @@ Etapas:
     python -m artropodes.anotacao.preanotacao detectar
     # 2. decisão e tarefas de revisão (qualquer ambiente)
     python -m artropodes.anotacao.preanotacao revisao
+    # 3. depois da revisão no Label Studio: junta as caixas revisadas às aceitas
+    python -m artropodes.anotacao.preanotacao consolidar
 """
 
 from __future__ import annotations
@@ -152,6 +154,26 @@ def tarefas_revisao(df: pd.DataFrame, imagens: pd.DataFrame, caixas: pd.DataFram
     return tarefas
 
 
+def consolidar(imagens: pd.DataFrame, caixas: pd.DataFrame, revisadas: pd.DataFrame):
+    """Junta as revisões (export do Label Studio, via `carregar_export`) às caixas aceitas
+    e às do gabarito. Imagem revisada sem caixas = nenhum artrópode visível.
+
+    Retorna (imagens, caixas_finais); em imagens, situacao passa a "revisada" para as
+    imagens revisadas, e as que faltam revisar continuam como "revisar"."""
+    revisadas = revisadas[revisadas["photo_id"].isin(imagens.loc[imagens["situacao"] == "revisar", "photo_id"])]
+    ids_rev = set(revisadas["photo_id"])
+    rev = revisadas.dropna(subset=["x1"])
+    finais = pd.concat([
+        caixas[caixas["origem"].isin(["gabarito", "automatica"])],
+        rev[["photo_id", *COLS, "grupo"]].assign(score=1.0, origem="revisada"),
+    ], ignore_index=True)
+    finais["grupo"] = finais["grupo"].astype(bool)
+    img = imagens.copy()
+    img.loc[img["photo_id"].isin(ids_rev), "situacao"] = "revisada"
+    img["n_caixas"] = img["photo_id"].map(finais.groupby("photo_id").size()).fillna(0).astype(int)
+    return img, finais
+
+
 def resumo(imagens: pd.DataFrame) -> pd.DataFrame:
     tab = imagens.groupby(["split", "situacao"]).size().unstack(fill_value=0)
     tab = tab.reindex([s for s in ORDEM_SPLITS if s in tab.index])
@@ -166,7 +188,9 @@ def resumo(imagens: pd.DataFrame) -> pd.DataFrame:
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("etapa", choices=["detectar", "revisao"])
+    p.add_argument("etapa", choices=["detectar", "revisao", "consolidar"])
+    p.add_argument("--export-revisao", default="data/anotacao/preanotacao/export_revisao.json",
+                   help="export JSON do projeto de revisão (etapa consolidar)")
     p.add_argument("--final", default="data/metadados/final.parquet")
     p.add_argument("--gabarito", default="data/anotacao/gabarito/export.json")
     p.add_argument("--pasta", default="data/anotacao/preanotacao")
@@ -178,6 +202,14 @@ def main(argv=None) -> None:
 
     if args.etapa == "detectar":
         detectar(df, pasta, args.lote)
+        return
+
+    if args.etapa == "consolidar":
+        imagens, caixas = consolidar(pd.read_parquet(pasta / "imagens.parquet"),
+                                     pd.read_parquet(pasta / "caixas.parquet"), carregar_export(args.export_revisao))
+        imagens.to_parquet(pasta / "imagens_finais.parquet", index=False)
+        caixas.to_parquet(pasta / "caixas_finais.parquet", index=False)
+        print(resumo(imagens).to_string())
         return
 
     prev = carregar_previsoes(pasta)

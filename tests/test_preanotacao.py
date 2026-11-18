@@ -56,3 +56,18 @@ def test_resumo():
     tab = pa.resumo(img)
     assert tab.loc["total", "imagens"] == 5
     assert tab.loc["train", "% aceita"] == pytest.approx(20.0)
+
+
+def test_consolidar():
+    img, cx = pa.decidir(_df(), _prev(), _gold())
+    revisadas = pd.DataFrame([
+        {"photo_id": 2, "classe": "tityus", "x1": 1, "y1": 1, "x2": 90, "y2": 40, "grupo": False},
+        {"photo_id": 3, "classe": "tityus", "x1": None, "y1": None, "x2": None, "y2": None, "grupo": False},
+        {"photo_id": 1, "classe": "tityus", "x1": 0, "y1": 0, "x2": 5, "y2": 5, "grupo": False},  # não era p/ revisar
+    ])
+    img2, finais = pa.consolidar(img, cx, revisadas)
+    sit = img2.set_index("photo_id")["situacao"].to_dict()
+    assert sit == {1: "aceita", 2: "revisada", 3: "revisada", 4: "gabarito", 5: "nao_processada"}
+    assert sorted(finais["origem"]) == ["automatica", "gabarito", "revisada"]
+    assert "sugestao" not in set(finais["origem"])
+    assert img2.set_index("photo_id")["n_caixas"].to_dict() == {1: 1, 2: 1, 3: 0, 4: 1, 5: 0}

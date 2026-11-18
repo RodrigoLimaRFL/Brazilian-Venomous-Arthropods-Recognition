@@ -15,6 +15,25 @@ artrópode na foto, para que o recorte seja classificado pelo BioCLIP 2.
    como tarefas.
 4. Ao terminar, exporte em *Export → JSON* e salve como `data/anotacao/gabarito/export.json`.
 
+## Revisão da pré-anotação
+
+As imagens do dataset são pré-anotadas pelo Grounding DINO (base). As com uma caixa de
+confiança ≥ 0,65 são aceitas automaticamente; as demais vão para revisão
+(`python -m artropodes.anotacao.preanotacao revisao` gera
+`data/anotacao/preanotacao/tarefas_revisao.json`).
+
+1. Crie um **projeto novo** com a mesma configuração e o mesmo armazenamento local dos passos
+   acima, e importe `tarefas_revisao.json`.
+2. Em cada tarefa, as caixas sugeridas pelo detector (confiança ≥ 0,36) já aparecem
+   desenhadas. Corrija, apague ou acrescente caixas seguindo as regras abaixo, marque
+   **grupo** quando for o caso e clique em **Submit**. Uma tarefa enviada sem caixas significa
+   "nenhum artrópode visível".
+3. Exporte em *Export → JSON* para `data/anotacao/preanotacao/export_revisao.json` e rode
+   `python -m artropodes.anotacao.preanotacao consolidar`. A revisão pode ser feita em
+   partes: a consolidação usa o que já foi enviado e mantém o resto como pendente.
+
+As imagens aceitas automaticamente não recebem a marcação de grupo.
+
 ## O que marcar
 
 - **Todos os artrópodes visíveis**, não apenas o da observação (ex.: a presa da aranha,
