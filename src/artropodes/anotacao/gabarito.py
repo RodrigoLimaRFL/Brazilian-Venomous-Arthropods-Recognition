@@ -70,6 +70,29 @@ def tarefas_label_studio(amostra: pd.DataFrame, raiz: Path) -> list[dict]:
     ]
 
 
+def carregar_export(caminho: str | Path) -> pd.DataFrame:
+    """Lê o export JSON do Label Studio: uma linha por caixa, em pixels da imagem original,
+    com a coluna `grupo` (aglomerado). Usa a anotação enviada mais recente de cada tarefa;
+    tarefas sem nenhuma caixa aparecem com coordenadas vazias (NaN)."""
+    linhas = []
+    for t in json.loads(Path(caminho).read_text(encoding="utf-8")):
+        anots = [a for a in t.get("annotations", []) if not a.get("was_cancelled")]
+        if not anots:
+            continue
+        res = max(anots, key=lambda a: a.get("updated_at") or "")["result"]
+        grupos = {r["id"] for r in res if r["type"] == "choices" and "grupo" in r["value"].get("choices", [])}
+        base = {"photo_id": int(t["data"]["photo_id"]), "classe": t["data"]["classe"]}
+        rects = [r for r in res if r["type"] == "rectanglelabels"]
+        for r in rects:
+            v, w, h = r["value"], r["original_width"], r["original_height"]
+            x1, y1 = v["x"] / 100 * w, v["y"] / 100 * h
+            linhas.append({**base, "x1": x1, "y1": y1, "x2": x1 + v["width"] / 100 * w,
+                           "y2": y1 + v["height"] / 100 * h, "grupo": r["id"] in grupos})
+        if not rects:
+            linhas.append({**base, "x1": None, "y1": None, "x2": None, "y2": None, "grupo": False})
+    return pd.DataFrame(linhas)
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--final", default="data/metadados/final.parquet")
