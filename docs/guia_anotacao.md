@@ -47,8 +47,10 @@ treinado com as caixas aceitas funciona como segundo detector (rodada 1, módulo
    Importe num projeto novo, com a mesma configuração e o mesmo armazenamento local.
 2. Pseudo-rotulagem (`montar`, `treinar`, `prever`, `calibrar`; veja o cabeçalho do módulo).
    A etapa `calibrar` gera `tarefas_auditoria_r1.json` (cerca de 10 imagens por classe
-   aceitas pelo YOLO, para conferir) e `tarefas_revisao_treino_r2.json` (o que o YOLO não
-   aceitou, com as caixas dele como sugestão).
+   aceitas pelo YOLO, para conferir) e `tarefas_revisao_treino_r2.json` (o que a regra não
+   aceitou, com as sugestões do detector de maior AP50 no gabarito; na rodada 1, o
+   Grounding DINO). Importe cada arquivo num projeto novo, como no passo 1, e ative as
+   predições com o `model_version` que aparece nas tarefas.
 3. Consolidação, com todos os exports em ordem cronológica:
    `python -m artropodes.anotacao.preanotacao consolidar --export-revisao <export1> <export2> ... --pseudo data/anotacao/preanotacao/pseudo_r1.parquet`.
 

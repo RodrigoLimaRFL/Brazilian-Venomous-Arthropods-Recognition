@@ -34,7 +34,7 @@ import pandas as pd
 from artropodes.anotacao import metricas as m
 from artropodes.anotacao.gabarito import carregar_export
 from artropodes.anotacao.preanotacao import (
-    COLS, carregar_previsoes, carregar_revisoes, tarefas_revisao,
+    COLS, ESTRATEGIA, LIMIAR_SUGESTAO, MODELO, carregar_previsoes, carregar_revisoes, tarefas_revisao,
 )
 
 PASTA_PRE = Path("data/anotacao/preanotacao")
@@ -269,14 +269,20 @@ def main(argv=None) -> None:
     pseudo.to_parquet(PASTA_PRE / "pseudo_r1.parquet", index=False)
     aceitas = set(pseudo["photo_id"])
 
-    # sugestões do YOLO (limiar de melhor F1 nas imagens de calibração) para quem volta à revisão
-    ref_cal = revisadas[revisadas["photo_id"].isin(cj["calibracao"])].dropna(subset=["x1"])
-    lim_sug = m.melhor_limiar(m.casar(yolo[yolo["photo_id"].isin(cj["calibracao"])], ref_cal),
-                              len(ref_cal), LIMIARES)["limiar"]
-    sug = yolo[yolo["score"] >= lim_sug].assign(grupo=False, origem="sugestao")
+    # sugestões para quem volta à revisão: do detector com maior AP50 no gabarito (independente;
+    # na calibração o Grounding DINO sai favorecido, pois o revisor partiu das caixas dele)
     restantes = [x for x in pend if x not in aceitas]
     versao = f"yolo-r1/{args.modelo}"
-    tarefas = tarefas_revisao(df, imagens, sug, Path(args.raiz), ids=restantes, versao=versao)
+    ap = comp.set_index("modelo")["ap50"]
+    if ap["YOLO (rodada 1)"] > ap["Grounding DINO (base)"]:
+        ref_cal = revisadas[revisadas["photo_id"].isin(cj["calibracao"])].dropna(subset=["x1"])
+        lim_sug = m.melhor_limiar(m.casar(yolo[yolo["photo_id"].isin(cj["calibracao"])], ref_cal),
+                                  len(ref_cal), LIMIARES)["limiar"]
+        sug, fonte = yolo[yolo["score"] >= lim_sug].assign(grupo=False, origem="sugestao"), versao
+    else:
+        lim_sug = LIMIAR_SUGESTAO
+        sug, fonte = pd.read_parquet(PASTA_PRE / "caixas.parquet"), f"{MODELO}/{ESTRATEGIA}"
+    tarefas = tarefas_revisao(df, imagens, sug, Path(args.raiz), ids=restantes, versao=fonte)
     (PASTA_PRE / "tarefas_revisao_treino_r2.json").write_text(json.dumps(tarefas, ensure_ascii=False), encoding="utf-8")
     # auditoria: imagens aceitas pelo YOLO, com as caixas aceitas como sugestão
     aud = amostra_auditoria(pseudo, imagens)
@@ -296,7 +302,7 @@ def main(argv=None) -> None:
         "calibracao": {"cobertura": float(escolha["cobertura"]), "acuracia": float(escolha["acuracia"]),
                        "acuracia_ic95": [float(x) for x in ic], "aceitas": int(escolha["aceitas"])},
         "pendentes": {"total": len(pend), "aceitas_yolo": len(aceitas), "revisar": len(restantes)},
-        "limiar_sugestao": float(lim_sug), "auditoria": len(aud),
+        "sugestoes": fonte, "limiar_sugestao": float(lim_sug), "auditoria": len(aud),
     }
     (RESULTADOS / "resumo.json").write_text(json.dumps(resumo, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(resumo, ensure_ascii=False, indent=1))
