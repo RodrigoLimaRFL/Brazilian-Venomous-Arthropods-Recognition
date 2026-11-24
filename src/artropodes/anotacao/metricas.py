@@ -4,9 +4,12 @@ Convenções:
 - Caixas em pixels, formato (x1, y1, x2, y2).
 - Uma previsão é verdadeira se casar (IoU >= `iou_min`) com uma caixa do gabarito ainda
   livre; o casamento é guloso, da maior para a menor confiança (como no COCO/VOC).
-- Caixas do gabarito marcadas como "grupo" funcionam como regiões de multidão: casar com
-  elas conta como acerto, e previsões não casadas que estejam majoritariamente dentro
-  delas (indivíduos do aglomerado) são ignoradas, sem contar como falso positivo.
+- A marcação "grupo" NÃO entra no cálculo dos erros (USAR_GRUPO = False): a caixa de
+  grupo vale como uma caixa comum. Motivo: só as imagens revisadas à mão têm essa
+  marcação (as aceitas automaticamente não têm), e tratá-la de forma especial avaliaria
+  os dois tipos de imagem por critérios diferentes. Com usar_grupo=True, a caixa de grupo
+  funciona como região de multidão: previsões não casadas que estejam majoritariamente
+  dentro dela (indivíduos do aglomerado) são ignoradas, sem contar como falso positivo.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ import pandas as pd
 
 COLS = ["x1", "y1", "x2", "y2"]
 FRACAO_DENTRO_GRUPO = 0.8
+USAR_GRUPO = False
 
 
 def iou(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -44,15 +48,18 @@ def _fracao_dentro(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.divide(inter, area_a[:, None], out=np.zeros_like(inter), where=area_a[:, None] > 0)
 
 
-def casar_imagem(pred: pd.DataFrame, gold: pd.DataFrame, iou_min: float = 0.5) -> pd.DataFrame:
+def casar_imagem(pred: pd.DataFrame, gold: pd.DataFrame, iou_min: float = 0.5,
+                 usar_grupo: bool | None = None) -> pd.DataFrame:
     """Classifica as previsões de UMA imagem: coluna `status` (tp/fp/ignorada), `iou` do
-    casamento e `gold_idx` (índice da caixa do gabarito casada)."""
+    casamento e `gold_idx` (índice da caixa do gabarito casada). "ignorada" só ocorre com
+    `usar_grupo` (padrão: USAR_GRUPO)."""
+    usar_grupo = USAR_GRUPO if usar_grupo is None else usar_grupo
     pred = pred.sort_values("score", ascending=False).copy()
     pred["status"], pred["iou"], pred["gold_idx"] = "fp", 0.0, -1
     if pred.empty or gold.empty:
         return pred
     g = gold[COLS].to_numpy(float)
-    grupo = gold["grupo"].to_numpy(bool) if "grupo" in gold else np.zeros(len(gold), bool)
+    grupo = gold["grupo"].to_numpy(bool) if usar_grupo and "grupo" in gold else np.zeros(len(gold), bool)
     m = iou(pred[COLS].to_numpy(float), g)
     livre = np.ones(len(gold), bool)
     status, ious, idxs = [], [], []

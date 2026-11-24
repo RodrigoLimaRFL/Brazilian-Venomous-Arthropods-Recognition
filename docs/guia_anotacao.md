@@ -32,7 +32,25 @@ confiança ≥ 0,65 são aceitas automaticamente; as demais vão para revisão
    `python -m artropodes.anotacao.preanotacao consolidar`. A revisão pode ser feita em
    partes: a consolidação usa o que já foi enviado e mantém o resto como pendente.
 
-As imagens aceitas automaticamente não recebem a marcação de grupo.
+As imagens aceitas automaticamente não recebem a marcação de grupo. Por isso a marcação
+não entra no cálculo dos erros (`artropodes.anotacao.metricas.USAR_GRUPO = False`): a
+caixa de grupo conta como uma caixa comum, igual em imagens revisadas e aceitas.
+
+### Revisão em etapas: teste primeiro, depois a pseudo-rotulagem com YOLO
+
+A revisão manual completa só é feita nos conjuntos de teste. Para train/validation, um YOLO
+treinado com as caixas aceitas funciona como segundo detector (rodada 1, módulo
+`artropodes.anotacao.pseudorotulos`) e só o que ele não aceitar volta para a revisão.
+
+1. Tarefas de teste ainda não revisadas (pula o que já está nos exports):
+   `python -m artropodes.anotacao.preanotacao tarefas --splits test test_casa --export-revisao <exports...> --saida data/anotacao/preanotacao/tarefas_revisao_teste.json`.
+   Importe num projeto novo, com a mesma configuração e o mesmo armazenamento local.
+2. Pseudo-rotulagem (`montar`, `treinar`, `prever`, `calibrar`; veja o cabeçalho do módulo).
+   A etapa `calibrar` gera `tarefas_auditoria_r1.json` (cerca de 10 imagens por classe
+   aceitas pelo YOLO, para conferir) e `tarefas_revisao_treino_r2.json` (o que o YOLO não
+   aceitou, com as caixas dele como sugestão).
+3. Consolidação, com todos os exports em ordem cronológica:
+   `python -m artropodes.anotacao.preanotacao consolidar --export-revisao <export1> <export2> ... --pseudo data/anotacao/preanotacao/pseudo_r1.parquet`.
 
 ## O que marcar
 
