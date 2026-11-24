@@ -24,6 +24,8 @@ def test_eventos_e_resumo():
         _tarefa(2, [], [_r("n", 10), {"id": "n", "type": "choices", "value": {"choices": ["grupo"]}}]),
         # sem sugestão e confirmada vazia
         _tarefa(3, [], []),
+        # caixa sugerida mantida, só marcada como grupo
+        _tarefa(4, [_r("g", 0, score=0.5)], [_r("g", 0), {"id": "g", "type": "choices", "value": {"choices": ["grupo"]}}]),
     ]
     ev = er.eventos(tarefas)
     e1 = ev[ev.photo_id == 1]
@@ -34,10 +36,12 @@ def test_eventos_e_resumo():
 
     img = er.por_imagem(ev).set_index("photo_id")
     assert img.loc[1, "tipo"] == "mista" and img.loc[2, "tipo"] == "só adição" and img.loc[3, "tipo"] == "sem alteração"
+    assert img.loc[4, "tipo"] == "só grupo"
 
     tab = er.resumo(ev, img)["total"]
-    assert (tab["caixas sugeridas"], tab["mantidas"], tab["ajustadas"], tab["removidas"], tab["adicionadas"]) == (4, 1, 1, 2, 1)
-    assert tab["caixas finais"] == 3 and tab["imagens finais sem caixas"] == 1 and tab["caixas marcadas grupo"] == 1
+    assert (tab["caixas sugeridas"], tab["mantidas"], tab["ajustadas"], tab["removidas"], tab["adicionadas"]) == (5, 2, 1, 2, 1)
+    assert tab["caixas finais"] == 4 and tab["imagens finais sem caixas"] == 1
+    assert tab["caixas marcadas grupo"] == 2 and tab["caixas sugeridas marcadas grupo"] == 1
 
     sc = er.por_score(ev)
-    assert sc["total"].sum() == 4 and sc.loc["0.36–0.40", "removida"] == 1
+    assert sc["total"].sum() == 5 and sc.loc["0.36–0.40", "removida"] == 1

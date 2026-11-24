@@ -99,8 +99,11 @@ def por_imagem(ev: pd.DataFrame) -> pd.DataFrame:
     info = ev.groupby("photo_id")[["split", "classe", "grupo_taxon", "n_sugeridas", "n_finais", "tempo_s"]].first()
     img = info.join(cont).fillna({e: 0 for e in EVENTOS})
     img["n_grupo"] = ev.groupby("photo_id")["grupo"].sum().astype(int)
-    mud = img[["ajustada", "removida", "adicionada"]] > 0
-    nomes = np.array(["ajuste", "remoção", "adição"])
+    # grupo marcado numa caixa sugerida (nas adicionadas, a marcação já faz parte da adição)
+    em_sugerida = ev["grupo"].astype(bool) & ev["evento"].isin(["mantida", "ajustada"])
+    img["grupo_marcado"] = ev[em_sugerida].groupby("photo_id").size().reindex(img.index, fill_value=0)
+    mud = img[["ajustada", "removida", "adicionada", "grupo_marcado"]] > 0
+    nomes = np.array(["ajuste", "remoção", "adição", "grupo"])
     img["tipo"] = [("só " + nomes[m][0]) if m.sum() == 1 else ("mista" if m.any() else "sem alteração")
                    for m in mud.to_numpy()]
     return img.reset_index()
@@ -130,10 +133,12 @@ def resumo(ev: pd.DataFrame, img: pd.DataFrame, por: str = "split") -> pd.DataFr
             "adicionadas: imagem com sugestão": int(adi.get("imagem com sugestão", 0)),
             "IoU mediano do ajuste": float(aj["iou_ajuste"].median()) if len(aj) else np.nan,
             "caixas marcadas grupo": int(e["grupo"].sum()),
+            "caixas sugeridas marcadas grupo": int((e["grupo"].astype(bool) & e["evento"].isin(["mantida", "ajustada"])).sum()),
             "imagens sem alteração": int((i["tipo"] == "sem alteração").sum()),
             "imagens só com ajuste": int((i["tipo"] == "só ajuste").sum()),
             "imagens só com remoção": int((i["tipo"] == "só remoção").sum()),
             "imagens só com adição": int((i["tipo"] == "só adição").sum()),
+            "imagens só com marcação de grupo": int((i["tipo"] == "só grupo").sum()),
             "imagens com alteração mista": int((i["tipo"] == "mista").sum()),
             "imagens sem sugestão": int((i["n_sugeridas"] == 0).sum()),
             "imagens finais sem caixas": int((i["n_finais"] == 0).sum()),
