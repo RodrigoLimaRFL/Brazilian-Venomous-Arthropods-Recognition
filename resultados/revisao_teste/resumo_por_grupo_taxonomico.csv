@@ -1,0 +1,26 @@
+,aranhas,escorpioes,himenopteros,lacraias,lagartas,outro,total
+imagens,226.00,19.00,483.00,24.00,57.00,615.00,1424.00
+caixas sugeridas,220.00,22.00,1783.00,47.00,84.00,817.00,2973.00
+mantidas,208.00,21.00,1756.00,46.00,82.00,797.00,2910.00
+ajustadas,5.00,0.00,3.00,1.00,1.00,3.00,13.00
+removidas,7.00,1.00,24.00,0.00,1.00,17.00,50.00
+adicionadas,17.00,0.00,10.00,0.00,1.00,5.00,33.00
+caixas finais,230.00,21.00,1769.00,47.00,84.00,805.00,2956.00
+% sugeridas mantidas,94.55,95.45,98.49,97.87,97.62,97.55,97.88
+% sugeridas ajustadas,2.27,0.00,0.17,2.13,1.19,0.37,0.44
+% sugeridas removidas,3.18,4.55,1.35,0.00,1.19,2.08,1.68
+removidas: falso positivo,7.00,0.00,20.00,0.00,0.00,14.00,41.00
+removidas: duplicata,0.00,1.00,4.00,0.00,1.00,3.00,9.00
+removidas: dentro de grupo,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+adicionadas: imagem sem sugestão,14.00,0.00,4.00,0.00,1.00,4.00,23.00
+adicionadas: imagem com sugestão,3.00,0.00,6.00,0.00,0.00,1.00,10.00
+IoU mediano do ajuste,0.67,,0.64,0.50,0.79,0.71,0.67
+caixas marcadas grupo,0.00,3.00,76.00,4.00,16.00,15.00,114.00
+imagens sem alteração,200.00,18.00,450.00,23.00,54.00,590.00,1335.00
+imagens só com ajuste,4.00,0.00,2.00,1.00,1.00,3.00,11.00
+imagens só com remoção,5.00,1.00,23.00,0.00,1.00,17.00,47.00
+imagens só com adição,16.00,0.00,7.00,0.00,1.00,5.00,29.00
+imagens com alteração mista,1.00,0.00,1.00,0.00,0.00,0.00,2.00
+imagens sem sugestão,36.00,1.00,33.00,1.00,8.00,17.00,96.00
+imagens finais sem caixas,26.00,1.00,43.00,1.00,7.00,17.00,95.00
+tempo total (h),0.22,0.01,0.75,0.01,0.04,0.41,1.45
