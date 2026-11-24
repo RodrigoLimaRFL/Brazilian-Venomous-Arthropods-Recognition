@@ -87,6 +87,19 @@ def test_consolidar_com_pseudo_rotulos():
     assert finais.loc[finais["origem"] == "pseudo", "photo_id"].tolist() == [3]
 
 
+def test_consolidar_com_sugestoes_nas_nao_revisadas():
+    img, cx = pa.decidir(_df(), _prev(), _gold())
+    img.loc[img["photo_id"] == 3, "split"] = "test"
+    revisadas = pd.DataFrame(columns=["photo_id", "classe", *pa.COLS, "grupo"])
+    img2, finais = pa.consolidar(img, cx, revisadas, sugestoes_em=["train"])
+    sit = img2.set_index("photo_id")["situacao"].to_dict()
+    assert sit[2] == "sugestao_gdino" and sit[3] == "revisar"  # 3 está no teste: não entra
+    assert finais.loc[finais["origem"] == "sugestao_gdino", "photo_id"].tolist() == [2]
+    # sem pedir, nada muda
+    img3, _ = pa.consolidar(img, cx, revisadas)
+    assert img3.set_index("photo_id")["situacao"][2] == "revisar"
+
+
 def test_carregar_revisoes_ultimo_export_prevalece(tmp_path):
     import json
 

@@ -14,7 +14,9 @@ Etapas:
     # 2. decisão e tarefas de revisão (qualquer ambiente)
     python -m artropodes.anotacao.preanotacao revisao
     # 3. depois da revisão no Label Studio: junta as caixas revisadas às aceitas
-    python -m artropodes.anotacao.preanotacao consolidar
+    #    (exports em ordem cronológica; veja docs/guia_anotacao.md)
+    python -m artropodes.anotacao.preanotacao consolidar --export-revisao <exports...>
+        --pseudo data/anotacao/preanotacao/pseudo_r1.parquet --sugestoes-em train validation
 """
 
 from __future__ import annotations
@@ -167,14 +169,17 @@ def carregar_revisoes(caminhos) -> pd.DataFrame:
 
 
 def consolidar(imagens: pd.DataFrame, caixas: pd.DataFrame, revisadas: pd.DataFrame,
-               pseudo: pd.DataFrame | None = None):
+               pseudo: pd.DataFrame | None = None, sugestoes_em=()):
     """Junta as revisões (exports do Label Studio, via `carregar_revisoes`) às caixas
     aceitas e às do gabarito. Imagem revisada sem caixas = nenhum artrópode visível.
     `pseudo` são as caixas aceitas pela regra do YOLO (módulo pseudorotulos) para imagens
     ainda não revisadas; a revisão humana sempre prevalece.
+    `sugestoes_em`: conjuntos (splits) em que as imagens que continuam sem revisão e sem
+    pseudo-rótulo ficam com as sugestões do Grounding DINO (confiança >= LIMIAR_SUGESTAO)
+    como rótulo; a imagem sem sugestão fica sem caixas.
 
-    Retorna (imagens, caixas_finais); em imagens, situacao passa a "revisada" (ou
-    "aceita_yolo") e as que faltam revisar continuam como "revisar"."""
+    Retorna (imagens, caixas_finais); em imagens, situacao passa a "revisada",
+    "aceita_yolo" ou "sugestao_gdino", e as que faltam revisar continuam como "revisar"."""
     a_revisar = set(imagens.loc[imagens["situacao"] == "revisar", "photo_id"])
     revisadas = revisadas[revisadas["photo_id"].isin(a_revisar)]
     ids_rev = set(revisadas["photo_id"])
@@ -188,11 +193,16 @@ def consolidar(imagens: pd.DataFrame, caixas: pd.DataFrame, revisadas: pd.DataFr
         pseudo = pseudo[pseudo["photo_id"].isin(a_revisar - ids_rev)]
         ids_pseudo = set(pseudo["photo_id"])
         partes.append(pseudo[["photo_id", *COLS, "score"]].assign(grupo=False, origem="pseudo"))
+    no_split = set(imagens.loc[imagens["split"].isin(list(sugestoes_em)), "photo_id"])
+    ids_sug = (a_revisar & no_split) - ids_rev - ids_pseudo
+    sug = caixas[(caixas["origem"] == "sugestao") & caixas["photo_id"].isin(ids_sug)]
+    partes.append(sug.assign(origem="sugestao_gdino"))
     finais = pd.concat(partes, ignore_index=True)
     finais["grupo"] = finais["grupo"].astype(bool)
     img = imagens.copy()
     img.loc[img["photo_id"].isin(ids_rev), "situacao"] = "revisada"
     img.loc[img["photo_id"].isin(ids_pseudo), "situacao"] = "aceita_yolo"
+    img.loc[img["photo_id"].isin(ids_sug), "situacao"] = "sugestao_gdino"
     img["n_caixas"] = img["photo_id"].map(finais.groupby("photo_id").size()).fillna(0).astype(int)
     return img, finais
 
@@ -217,6 +227,9 @@ def main(argv=None) -> None:
     p.add_argument("--splits", nargs="+", default=list(ORDEM_SPLITS), help="conjuntos (etapa tarefas)")
     p.add_argument("--saida", default=None, help="arquivo de tarefas (etapa tarefas)")
     p.add_argument("--pseudo", default=None, help="caixas aceitas pelo YOLO (etapa consolidar)")
+    p.add_argument("--sugestoes-em", nargs="*", default=[],
+                   help="conjuntos em que as imagens sem revisão ficam com as sugestões do Grounding DINO "
+                        "(etapa consolidar; ex.: train validation)")
     p.add_argument("--final", default="data/metadados/final.parquet")
     p.add_argument("--gabarito", default="data/anotacao/gabarito/export.json")
     p.add_argument("--pasta", default="data/anotacao/preanotacao")
@@ -247,10 +260,18 @@ def main(argv=None) -> None:
         pseudo = pd.read_parquet(args.pseudo) if args.pseudo else None
         imagens, caixas = consolidar(pd.read_parquet(pasta / "imagens.parquet"),
                                      pd.read_parquet(pasta / "caixas.parquet"),
-                                     carregar_revisoes(args.export_revisao), pseudo)
+                                     carregar_revisoes(args.export_revisao), pseudo, args.sugestoes_em)
         imagens.to_parquet(pasta / "imagens_finais.parquet", index=False)
         caixas.to_parquet(pasta / "caixas_finais.parquet", index=False)
-        print(resumo(imagens).to_string())
+        tab = resumo(imagens)
+        tab["caixas"] = imagens.groupby("split")["n_caixas"].sum().reindex(tab.index)
+        tab.loc["total", "caixas"] = imagens["n_caixas"].sum()
+        tab["imagens sem caixas"] = imagens[imagens["n_caixas"] == 0].groupby("split").size().reindex(tab.index)
+        tab.loc["total", "imagens sem caixas"] = int((imagens["n_caixas"] == 0).sum())
+        tab = tab.fillna(0).astype({"caixas": int, "imagens sem caixas": int})
+        Path("resultados/consolidacao").mkdir(parents=True, exist_ok=True)
+        tab.to_csv("resultados/consolidacao/resumo.csv")
+        print(tab.to_string())
         return
 
     prev = carregar_previsoes(pasta)
