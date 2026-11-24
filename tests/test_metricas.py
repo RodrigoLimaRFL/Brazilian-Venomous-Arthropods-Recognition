@@ -32,11 +32,12 @@ def test_casamento_guloso_por_confianca():
     assert list(c["status"]) == ["tp", "fp"]
 
 
-def test_grupo_ignora_individuos_internos():
+def test_grupo_ignora_individuos_internos_so_se_pedido():
     gold = caixas(1, [(0, 0, 100, 100)], grupo=[True])
     pred = caixas(1, [(10, 10, 20, 20), (30, 30, 40, 40), (200, 200, 210, 210)], score=[0.9, 0.8, 0.7])
-    c = m.casar_imagem(pred, gold)
-    assert list(c["status"]) == ["ignorada", "ignorada", "fp"]
+    assert list(m.casar_imagem(pred, gold, usar_grupo=True)["status"]) == ["ignorada", "ignorada", "fp"]
+    # padrão: a marcação de grupo não entra no cálculo dos erros
+    assert list(m.casar_imagem(pred, gold)["status"]) == ["fp", "fp", "fp"]
 
 
 def test_ap_e_limiar():

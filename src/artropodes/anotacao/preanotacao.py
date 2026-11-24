@@ -130,10 +130,13 @@ def decidir(df: pd.DataFrame, prev: pd.DataFrame, gold: pd.DataFrame | None = No
     return img.reset_index(drop=True), caixas
 
 
-def tarefas_revisao(df: pd.DataFrame, imagens: pd.DataFrame, caixas: pd.DataFrame, raiz: Path) -> list[dict]:
-    """Tarefas do Label Studio para as imagens a revisar, com as sugestões do detector
-    como `predictions` (caixas já desenhadas; o revisor corrige e envia)."""
+def tarefas_revisao(df: pd.DataFrame, imagens: pd.DataFrame, caixas: pd.DataFrame, raiz: Path,
+                    ids=None, versao: str = f"{MODELO}/{ESTRATEGIA}") -> list[dict]:
+    """Tarefas do Label Studio para as imagens a revisar (ou só para `ids`), com as
+    sugestões (caixas de origem "sugestao") como `predictions`: o revisor corrige e envia."""
     rev = imagens[imagens["situacao"] == "revisar"]
+    if ids is not None:
+        rev = rev[rev["photo_id"].isin(set(ids))]
     base = df.set_index("photo_id").loc[rev["photo_id"]].reset_index()
     tarefas = tarefas_label_studio(base, raiz)
     sug = dict(tuple(caixas[caixas["origem"] == "sugestao"].groupby("photo_id")))
@@ -150,26 +153,46 @@ def tarefas_revisao(df: pd.DataFrame, imagens: pd.DataFrame, caixas: pd.DataFram
                           "height": (c.y2 - c.y1) / h * 100, "rotation": 0, "rectanglelabels": ["artrópode"]},
             })
         smax = max((r["score"] for r in resultado), default=0.0)
-        t["predictions"] = [{"model_version": f"{MODELO}/{ESTRATEGIA}", "score": smax, "result": resultado}]
+        t["predictions"] = [{"model_version": versao, "score": smax, "result": resultado}]
     return tarefas
 
 
-def consolidar(imagens: pd.DataFrame, caixas: pd.DataFrame, revisadas: pd.DataFrame):
-    """Junta as revisões (export do Label Studio, via `carregar_export`) às caixas aceitas
-    e às do gabarito. Imagem revisada sem caixas = nenhum artrópode visível.
+def carregar_revisoes(caminhos) -> pd.DataFrame:
+    """Lê um ou mais exports de revisão do Label Studio. Se a mesma imagem aparece em mais
+    de um, vale o export que vem depois na lista (passe-os em ordem cronológica)."""
+    partes = [carregar_export(c).assign(_ordem=i) for i, c in enumerate(caminhos)]
+    todas = pd.concat(partes, ignore_index=True)
+    ultima = todas.groupby("photo_id")["_ordem"].transform("max")
+    return todas[todas["_ordem"] == ultima].drop(columns="_ordem").reset_index(drop=True)
 
-    Retorna (imagens, caixas_finais); em imagens, situacao passa a "revisada" para as
-    imagens revisadas, e as que faltam revisar continuam como "revisar"."""
-    revisadas = revisadas[revisadas["photo_id"].isin(imagens.loc[imagens["situacao"] == "revisar", "photo_id"])]
+
+def consolidar(imagens: pd.DataFrame, caixas: pd.DataFrame, revisadas: pd.DataFrame,
+               pseudo: pd.DataFrame | None = None):
+    """Junta as revisões (exports do Label Studio, via `carregar_revisoes`) às caixas
+    aceitas e às do gabarito. Imagem revisada sem caixas = nenhum artrópode visível.
+    `pseudo` são as caixas aceitas pela regra do YOLO (módulo pseudorotulos) para imagens
+    ainda não revisadas; a revisão humana sempre prevalece.
+
+    Retorna (imagens, caixas_finais); em imagens, situacao passa a "revisada" (ou
+    "aceita_yolo") e as que faltam revisar continuam como "revisar"."""
+    a_revisar = set(imagens.loc[imagens["situacao"] == "revisar", "photo_id"])
+    revisadas = revisadas[revisadas["photo_id"].isin(a_revisar)]
     ids_rev = set(revisadas["photo_id"])
     rev = revisadas.dropna(subset=["x1"])
-    finais = pd.concat([
+    partes = [
         caixas[caixas["origem"].isin(["gabarito", "automatica"])],
         rev[["photo_id", *COLS, "grupo"]].assign(score=1.0, origem="revisada"),
-    ], ignore_index=True)
+    ]
+    ids_pseudo = set()
+    if pseudo is not None:
+        pseudo = pseudo[pseudo["photo_id"].isin(a_revisar - ids_rev)]
+        ids_pseudo = set(pseudo["photo_id"])
+        partes.append(pseudo[["photo_id", *COLS, "score"]].assign(grupo=False, origem="pseudo"))
+    finais = pd.concat(partes, ignore_index=True)
     finais["grupo"] = finais["grupo"].astype(bool)
     img = imagens.copy()
     img.loc[img["photo_id"].isin(ids_rev), "situacao"] = "revisada"
+    img.loc[img["photo_id"].isin(ids_pseudo), "situacao"] = "aceita_yolo"
     img["n_caixas"] = img["photo_id"].map(finais.groupby("photo_id").size()).fillna(0).astype(int)
     return img, finais
 
@@ -188,9 +211,12 @@ def resumo(imagens: pd.DataFrame) -> pd.DataFrame:
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("etapa", choices=["detectar", "revisao", "consolidar"])
-    p.add_argument("--export-revisao", default="data/anotacao/preanotacao/export_revisao.json",
-                   help="export JSON do projeto de revisão (etapa consolidar)")
+    p.add_argument("etapa", choices=["detectar", "revisao", "tarefas", "consolidar"])
+    p.add_argument("--export-revisao", nargs="+", default=["data/anotacao/preanotacao/export_revisao.json"],
+                   help="exports JSON da revisão, em ordem cronológica (etapas tarefas e consolidar)")
+    p.add_argument("--splits", nargs="+", default=list(ORDEM_SPLITS), help="conjuntos (etapa tarefas)")
+    p.add_argument("--saida", default=None, help="arquivo de tarefas (etapa tarefas)")
+    p.add_argument("--pseudo", default=None, help="caixas aceitas pelo YOLO (etapa consolidar)")
     p.add_argument("--final", default="data/metadados/final.parquet")
     p.add_argument("--gabarito", default="data/anotacao/gabarito/export.json")
     p.add_argument("--pasta", default="data/anotacao/preanotacao")
@@ -204,9 +230,24 @@ def main(argv=None) -> None:
         detectar(df, pasta, args.lote)
         return
 
+    if args.etapa == "tarefas":
+        # tarefas ainda não revisadas, só dos conjuntos pedidos (com as sugestões do Grounding DINO)
+        imagens, caixas = pd.read_parquet(pasta / "imagens.parquet"), pd.read_parquet(pasta / "caixas.parquet")
+        exports = [e for e in args.export_revisao if Path(e).exists()]
+        feitas = set(carregar_revisoes(exports)["photo_id"]) if exports else set()
+        ids = imagens.loc[imagens["split"].isin(args.splits) & ~imagens["photo_id"].isin(feitas), "photo_id"]
+        tarefas = tarefas_revisao(df, imagens, caixas, Path(args.raiz), ids=ids)
+        saida = Path(args.saida or pasta / ("tarefas_revisao_" + "_".join(args.splits) + ".json"))
+        saida.write_text(json.dumps(tarefas, ensure_ascii=False), encoding="utf-8")
+        print(pd.Series([t["data"]["split"] for t in tarefas]).value_counts().to_string())
+        print(f"{len(tarefas)} tarefas -> {saida}")
+        return
+
     if args.etapa == "consolidar":
+        pseudo = pd.read_parquet(args.pseudo) if args.pseudo else None
         imagens, caixas = consolidar(pd.read_parquet(pasta / "imagens.parquet"),
-                                     pd.read_parquet(pasta / "caixas.parquet"), carregar_export(args.export_revisao))
+                                     pd.read_parquet(pasta / "caixas.parquet"),
+                                     carregar_revisoes(args.export_revisao), pseudo)
         imagens.to_parquet(pasta / "imagens_finais.parquet", index=False)
         caixas.to_parquet(pasta / "caixas_finais.parquet", index=False)
         print(resumo(imagens).to_string())

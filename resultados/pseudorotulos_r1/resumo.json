@@ -1,0 +1,27 @@
+{
+ "conjuntos": {
+  "treino": 17778,
+  "calibracao": 1241,
+  "pendentes": 2863,
+  "gabarito": 200
+ },
+ "regra": "yolo+gdino",
+ "limiar": 0.36,
+ "calibracao": {
+  "cobertura": 0.31103948428686545,
+  "acuracia": 0.9559585492227979,
+  "acuracia_ic95": [
+   0.9306070769844301,
+   0.9723237544096539
+  ],
+  "aceitas": 386
+ },
+ "pendentes": {
+  "total": 2863,
+  "aceitas_yolo": 919,
+  "revisar": 1944
+ },
+ "sugestoes": "grounding-dino-base/especifico",
+ "limiar_sugestao": 0.36,
+ "auditoria": 108
+}

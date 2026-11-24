@@ -1,0 +1,28 @@
+,test,test_casa,total
+imagens,829.00,595.00,1424.00
+caixas sugeridas,2019.00,954.00,2973.00
+mantidas,1972.00,938.00,2910.00
+ajustadas,10.00,3.00,13.00
+removidas,37.00,13.00,50.00
+adicionadas,25.00,8.00,33.00
+caixas finais,2007.00,949.00,2956.00
+% sugeridas mantidas,97.67,98.32,97.88
+% sugeridas ajustadas,0.50,0.31,0.44
+% sugeridas removidas,1.83,1.36,1.68
+removidas: falso positivo,29.00,12.00,41.00
+removidas: duplicata,8.00,1.00,9.00
+removidas: dentro de grupo,0.00,0.00,0.00
+adicionadas: imagem sem sugestão,18.00,5.00,23.00
+adicionadas: imagem com sugestão,7.00,3.00,10.00
+IoU mediano do ajuste,0.65,0.71,0.67
+caixas marcadas grupo,85.00,29.00,114.00
+caixas sugeridas marcadas grupo,83.00,29.00,112.00
+imagens sem alteração,682.00,545.00,1227.00
+imagens só com ajuste,8.00,2.00,10.00
+imagens só com remoção,34.00,13.00,47.00
+imagens só com adição,23.00,6.00,29.00
+imagens só com marcação de grupo,80.00,28.00,108.00
+imagens com alteração mista,2.00,1.00,3.00
+imagens sem sugestão,71.00,25.00,96.00
+imagens finais sem caixas,71.00,24.00,95.00
+tempo total (h),1.04,0.41,1.45

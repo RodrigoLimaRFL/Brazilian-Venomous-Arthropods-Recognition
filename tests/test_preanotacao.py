@@ -71,3 +71,33 @@ def test_consolidar():
     assert sorted(finais["origem"]) == ["automatica", "gabarito", "revisada"]
     assert "sugestao" not in set(finais["origem"])
     assert img2.set_index("photo_id")["n_caixas"].to_dict() == {1: 1, 2: 1, 3: 0, 4: 1, 5: 0}
+
+
+def test_consolidar_com_pseudo_rotulos():
+    img, cx = pa.decidir(_df(), _prev(), _gold())
+    revisadas = pd.DataFrame([{"photo_id": 2, "classe": "tityus", "x1": 1, "y1": 1, "x2": 9, "y2": 9, "grupo": False}])
+    pseudo = pd.DataFrame([
+        {"photo_id": 2, "x1": 0, "y1": 0, "x2": 5, "y2": 5, "score": 0.9},  # revisão humana prevalece
+        {"photo_id": 3, "x1": 0, "y1": 0, "x2": 5, "y2": 5, "score": 0.9},
+        {"photo_id": 1, "x1": 0, "y1": 0, "x2": 5, "y2": 5, "score": 0.9},  # já aceita: ignorada
+    ])
+    img2, finais = pa.consolidar(img, cx, revisadas, pseudo)
+    sit = img2.set_index("photo_id")["situacao"].to_dict()
+    assert sit[2] == "revisada" and sit[3] == "aceita_yolo" and sit[1] == "aceita"
+    assert finais.loc[finais["origem"] == "pseudo", "photo_id"].tolist() == [3]
+
+
+def test_carregar_revisoes_ultimo_export_prevalece(tmp_path):
+    import json
+
+    def export(caminho, xs):
+        res = [{"id": f"r{i}", "type": "rectanglelabels", "original_width": 100, "original_height": 100,
+                "value": {"x": x, "y": 0, "width": 10, "height": 10, "rectanglelabels": ["artrópode"]}}
+               for i, x in enumerate(xs)]
+        t = [{"data": {"photo_id": 7, "classe": "tityus"},
+              "annotations": [{"result": res, "was_cancelled": False, "updated_at": "2026-01-01"}]}]
+        caminho.write_text(json.dumps(t), encoding="utf-8")
+        return caminho
+
+    r = pa.carregar_revisoes([export(tmp_path / "a.json", [0, 50]), export(tmp_path / "b.json", [20])])
+    assert r["x1"].tolist() == [20]
