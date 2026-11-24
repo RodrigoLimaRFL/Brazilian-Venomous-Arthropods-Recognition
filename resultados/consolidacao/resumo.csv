@@ -1,0 +1,6 @@
+split,aceita,aceita_yolo,gabarito,revisada,sugestao_gdino,imagens,% aceita,caixas,imagens sem caixas
+train,14507,739,163,1037,1538,17984,80.7,22883,333
+validation,3271,180,37,204,406,4098,79.8,5374,81
+test,3238,0,0,829,0,4067,79.6,5431,71
+test_casa,2667,0,0,595,0,3262,81.8,3657,24
+total,23683,919,200,2665,1944,29411,80.5,37345,509

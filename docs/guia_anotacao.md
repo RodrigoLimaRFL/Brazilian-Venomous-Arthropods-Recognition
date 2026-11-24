@@ -52,7 +52,12 @@ treinado com as caixas aceitas funciona como segundo detector (rodada 1, módulo
    Grounding DINO). Importe cada arquivo num projeto novo, como no passo 1, e ative as
    predições com o `model_version` que aparece nas tarefas.
 3. Consolidação, com todos os exports em ordem cronológica:
-   `python -m artropodes.anotacao.preanotacao consolidar --export-revisao <export1> <export2> ... --pseudo data/anotacao/preanotacao/pseudo_r1.parquet`.
+   `python -m artropodes.anotacao.preanotacao consolidar --export-revisao <export1> <export2> ... --pseudo data/anotacao/preanotacao/pseudo_r1.parquet --sugestoes-em train validation`.
+   Com `--sugestoes-em`, as imagens desses conjuntos que não foram revisadas nem aceitas
+   pelo YOLO ficam com as sugestões do Grounding DINO (confiança >= 0,36) como rótulo
+   (situação `sugestao_gdino`); a imagem sem sugestão fica sem caixas. Na rodada 1 foi
+   usado em train e validation (1.944 imagens), sem revisar a fila r2. Saídas:
+   `imagens_finais.parquet`, `caixas_finais.parquet` e `resultados/consolidacao/resumo.csv`.
 
 ## O que marcar
 
