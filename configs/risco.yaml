@@ -1,0 +1,287 @@
+# Tabela de consulta de risco e tratamento por classe (etapa 4 do sistema).
+#
+# Não é aprendida pelo modelo: o texto de cada classe resume, sem acrescentar informação, os
+# dois documentos oficiais citados no trabalho. As páginas são as impressas nos documentos.
+#   guia:   BRASIL. Ministério da Saúde. Guia de Animais Peçonhentos do Brasil. 2024.
+#   manual: BRASIL. FUNASA. Manual de diagnóstico e tratamento de acidentes por animais
+#           peçonhentos. 2001.
+# Doses de medicamentos e número de ampolas de soro foram omitidos: são decisão do serviço de
+# saúde e constam nas páginas indicadas do manual.
+# Campos vazios (null) indicam que os documentos não tratam da classe.
+
+aviso: >-
+  Este sistema não substitui avaliação médica. Em caso de acidente, procure atendimento médico
+  imediatamente.
+
+documentos:
+  guia: "BRASIL. Ministério da Saúde. Guia de Animais Peçonhentos do Brasil. Brasília, 2024."
+  manual: "BRASIL. Fundação Nacional de Saúde. Manual de diagnóstico e tratamento de acidentes por animais peçonhentos. Brasília, 2001."
+
+# Primeiros socorros gerais (guia, p. 163-164), usados em todas as classes e no "não identificado".
+primeiros_socorros_gerais:
+  - Procure atendimento médico imediatamente.
+  - Fotografe ou informe ao profissional de saúde o máximo possível de características do animal (tipo, cor, tamanho).
+  - Se não atrasar a ida ao atendimento, lave o local com água e sabão.
+  - Mantenha a vítima em repouso e com o membro acometido elevado até a chegada ao pronto-socorro.
+  - Em picadas em braços, mãos, pernas ou pés, retire anéis, pulseiras, fitas amarradas e calçados apertados.
+  - Não amarre o membro (torniquete), não corte, queime ou esprema o local e não aplique nenhuma substância (pó de café, álcool, terra, folhas, fezes etc.).
+  - Não faça curativo no local, não tente "chupar o veneno" e não dê bebidas alcoólicas, querosene ou gasolina à vítima.
+
+classes:
+  tityus:
+    nome: Escorpião (Tityus)
+    peconhento: true
+    importancia_saude: >-
+      As espécies de escorpiões de importância em saúde no Brasil pertencem apenas ao gênero
+      Tityus: T. serrulatus (escorpião-amarelo, principal causador de acidentes), T. bahiensis
+      (escorpião-marrom), T. stigmurus (escorpião-amarelo-do-nordeste) e T. obscurus
+      (escorpião-preto-da-amazônia).
+    risco: >-
+      A dor local é constante e pode vir com formigamento. Nos casos moderados e graves,
+      observados principalmente em crianças, podem surgir em minutos a poucas horas sudorese,
+      náuseas, vômitos, salivação, agitação, alterações cardíacas e respiratórias; os óbitos
+      estão relacionados a edema pulmonar agudo e choque. Os acidentes por T. serrulatus são
+      mais graves que os das outras espécies.
+    primeiros_socorros:
+      - Compressas mornas podem ajudar a aliviar a dor.
+      - Se possível, leve o animal para identificação.
+    tratamento: >-
+      Alívio da dor com anestésico local ou analgésico. Soro antiescorpiônico ou antiaracnídico
+      por via intravenosa, o mais cedo possível, nos casos moderados e graves. Crianças picadas
+      devem ficar em observação de 6 a 12 horas.
+    fontes: ["guia, p. 12-13", "guia, p. 97-103", "manual, p. 41-44", "manual, p. 104", "guia, p. 163"]
+
+  phoneutria:
+    nome: Aranha-armadeira (Phoneutria)
+    peconhento: true
+    importancia_saude: >-
+      Um dos três gêneros de aranhas de importância em saúde no Brasil. Assume posição de
+      defesa característica, levantando as pernas dianteiras.
+    risco: >-
+      Predominam as manifestações locais: dor imediata, que pode irradiar para o membro, edema,
+      vermelhidão, formigamento e sudorese no local. Cerca de 91% dos casos são leves. Casos
+      graves são raros (cerca de 0,5%) e praticamente restritos a crianças, com sudorese
+      profusa, vômitos frequentes, priapismo, choque e edema pulmonar. O prognóstico é bom.
+    primeiros_socorros:
+      - Compressas mornas podem ajudar a aliviar a dor.
+      - Se possível, leve o animal para identificação.
+    tratamento: >-
+      Anestesia local ou analgésico para a dor. Soro antiaracnídico nos casos com manifestações
+      sistêmicas em crianças e em todos os casos graves, com internação. Crianças pequenas e
+      idosos devem ficar em observação por pelo menos seis horas.
+    fontes: ["guia, p. 12", "guia, p. 82-85", "manual, p. 50-52", "manual, p. 104", "guia, p. 163"]
+
+  loxosceles:
+    nome: Aranha-marrom (Loxosceles)
+    peconhento: true
+    importancia_saude: >-
+      Principal gênero causador de acidentes por aranhas no Brasil e forma mais grave de
+      araneísmo. Não é agressiva: pica geralmente quando comprimida contra o corpo (ao vestir
+      roupas ou na cama).
+    risco: >-
+      A picada quase sempre é imperceptível. A lesão se instala devagar, piora nas primeiras 24
+      a 72 horas (dor em queimação, endurecimento, bolhas, manchas arroxeadas) e pode evoluir
+      para necrose e úlcera de difícil cicatrização. Em 1% a 13% dos casos há destruição de
+      glóbulos vermelhos (anemia, pele amarelada, urina escura), que pode levar a insuficiência
+      renal aguda, principal causa de óbito.
+    primeiros_socorros:
+      - Compressas mornas podem ajudar a aliviar a dor.
+      - Se possível, leve o animal para identificação.
+    tratamento: >-
+      Acompanhamento por pelo menos 72 horas, pois a gravidade pode mudar. Soro antiaracnídico
+      e corticoide conforme a gravidade; a eficácia do soro cai após 36 horas da picada.
+      Cuidados com a ferida e, nos casos graves, transfusão e manejo da insuficiência renal.
+    fontes: ["guia, p. 12", "guia, p. 85-89", "manual, p. 52-56", "manual, p. 104", "guia, p. 163"]
+
+  latrodectus:
+    nome: Viúva-negra (Latrodectus)
+    peconhento: true
+    importancia_saude: >-
+      Um dos três gêneros de aranhas de importância em saúde no Brasil. Não é agressiva; os
+      acidentes são relatados principalmente no Nordeste. Os machos são inofensivos.
+    risco: >-
+      Dor local que evolui para sensação de queimadura. Nas primeiras horas podem surgir
+      tremores, contraturas musculares, dor irradiada para as pernas, dor abdominal intensa,
+      sudorese, opressão no peito, alterações da pressão e do ritmo cardíaco. Não há registro
+      de óbitos no Brasil.
+    primeiros_socorros:
+      - Compressas mornas podem ajudar a aliviar a dor.
+      - Se possível, leve o animal para identificação.
+    tratamento: >-
+      Analgésicos, sedativos e gluconato de cálcio; soro antilatrodectus (importado) por via
+      intramuscular nos casos moderados e graves. Hospitalização por no mínimo 24 horas.
+    fontes: ["guia, p. 12", "guia, p. 89-92", "manual, p. 56-58", "manual, p. 104", "guia, p. 163"]
+
+  lonomia:
+    nome: Lagarta Lonomia (taturana)
+    peconhento: true
+    importancia_saude: >-
+      As lagartas do gênero Lonomia são as únicas lagartas com relevância para a saúde pública
+      no Brasil, pois podem causar acidentes graves. É a forma mais grave de erucismo.
+    risco: >-
+      Além da queimação local logo após o contato, pode surgir, de 1 a 48 horas depois, um
+      distúrbio da coagulação, com ou sem sangramentos (manchas roxas, sangramento de gengiva
+      e nariz, urina com sangue, hemorragias internas e cerebral) de 8 a 72 horas após o
+      contato. A principal complicação é a insuficiência renal aguda.
+    primeiros_socorros:
+      - Lave imediatamente o local com água fria ou gelada e sabão.
+      - Compressas com gelo ou água gelada ajudam a aliviar a dor.
+      - Se possível, leve a lagarta para identificação.
+    tratamento: >-
+      Exame de tempo de coagulação e acompanhamento por 48 horas (avaliação a cada 12 horas)
+      mesmo sem sangramento. Repouso, evitando traumas. Soro antilonômico nos casos com
+      alteração da coagulação e sangramento.
+    fontes: ["guia, p. 13", "guia, p. 122-126", "manual, p. 67-76", "manual, p. 105", "guia, p. 163"]
+
+  scolopendra:
+    nome: Lacraia (Scolopendra)
+    peconhento: true
+    importancia_saude: >-
+      Lacraias não são consideradas de importância em saúde pública, mas podem causar acidentes
+      graves, que devem ser notificados. As escolopendras são comuns, ágeis e agressivas e
+      podem passar de 30 cm; o veneno é inoculado pelas forcípulas, junto à cabeça.
+    risco: >-
+      Dor, vermelhidão e inchaço são os principais sintomas. Geralmente a evolução é benigna e
+      sem sequelas, mesmo sem intervenção médica.
+    primeiros_socorros: []
+    tratamento: Anestésicos, analgésicos e anti-histamínicos.
+    fontes: ["guia, p. 13", "guia, p. 137-139", "guia, p. 163"]
+
+  abelhas:
+    nome: Abelha (com ferrão)
+    peconhento: true
+    importancia_saude: >-
+      Os acidentes por abelhas do gênero Apis, sobretudo as africanizadas, são de importância
+      em saúde pública. A Apis deixa o ferrão na pele; as mamangavas ferroam sem deixá-lo.
+    risco: >-
+      Uma única picada pode causar reação alérgica grave (edema de glote, choque anafilático) e
+      levar à morte, com sintomas de início rápido (dois a três minutos). Ataques de enxame
+      (múltiplas picadas) podem causar envenenamento generalizado, com destruição de glóbulos
+      vermelhos e de músculo e insuficiência renal aguda.
+    primeiros_socorros:
+      - Retire os ferrões raspando com uma lâmina, nunca com pinça (a compressão injeta o veneno restante).
+      - Em caso de múltiplas picadas, leve o acidentado rapidamente ao hospital, com alguns dos insetos.
+    tratamento: >-
+      Analgésico para a dor. Adrenalina nas reações anafiláticas, além de corticoides e
+      anti-histamínicos. Não há soro contra o veneno de abelha disponível para uso humano;
+      vítimas de enxame devem ficar em UTI.
+    fontes: ["guia, p. 13", "guia, p. 120-122", "manual, p. 59-64", "manual, p. 104", "guia, p. 163-164"]
+
+  vespas:
+    nome: Vespa / marimbondo
+    peconhento: true
+    importancia_saude: >-
+      Vespas e marimbondos não são considerados de importância em saúde pública, mas podem
+      causar acidentes graves, que devem ser notificados. Atacam quando molestados, podem
+      ferroar várias vezes e não deixam o ferrão.
+    risco: >-
+      Os efeitos locais e sistêmicos são semelhantes aos das abelhas, porém menos intensos;
+      também causam reações alérgicas (hipersensibilidade).
+    primeiros_socorros:
+      - Em caso de múltiplas picadas, leve o acidentado rapidamente ao hospital, com alguns dos insetos.
+    tratamento: Pode necessitar dos mesmos esquemas terapêuticos dos acidentes por abelhas.
+    fontes: ["guia, p. 13", "guia, p. 121", "manual, p. 64-65", "manual, p. 104"]
+
+  formigas:
+    nome: Formiga
+    peconhento: true
+    importancia_saude: >-
+      Algumas espécies têm ferrão ligado a glândulas de veneno. São de interesse médico as
+      formigas-de-fogo ou lava-pés (Solenopsis), que atacam em grande número, e a tocandira
+      (Paraponera clavata). As saúvas (Atta) apenas mordem, sem ferroar.
+    risco: >-
+      A ferroada da lava-pés é muito dolorosa e forma uma pápula que, após cerca de 24 horas,
+      vira uma pústula; é comum infecção secundária ao coçar. Podem ocorrer reações alérgicas,
+      inclusive fatais. A picada da tocandira é extremamente dolorosa, com inchaço e
+      eventualmente calafrios, sudorese e taquicardia.
+    primeiros_socorros:
+      - Compressas frias no local logo após a ferroada (lava-pés).
+    tratamento: >-
+      Corticoide tópico, analgésico e anti-histamínico oral; corticoide oral em acidentes
+      maciços ou complicações alérgicas. Anafilaxia é emergência e deve ser tratada como nos
+      acidentes por abelhas.
+    fontes: ["guia, p. 120-121", "manual, p. 65-66", "guia, p. 163"]
+
+  # --- Distratores (não peçonhentos) ---
+  pholcidae:
+    nome: Aranha Pholcidae
+    peconhento: false
+    importancia_saude: null
+    risco: null
+    primeiros_socorros: []
+    tratamento: null
+    fontes: []
+
+  lycosidae:
+    nome: Aranha-de-grama (Lycosidae)
+    peconhento: false
+    importancia_saude: >-
+      Não está entre as aranhas de importância em saúde. Pode ser confundida com a
+      aranha-armadeira; reconhece-se por um desenho em forma de seta no dorso do abdome.
+    risco: Provoca acidentes que não são graves.
+    primeiros_socorros: []
+    tratamento: null
+    fontes: ["guia, p. 85"]
+
+  bothriurus:
+    nome: Escorpião Bothriurus
+    peconhento: false
+    importancia_saude: >-
+      As espécies de escorpiões de importância em saúde no Brasil pertencem apenas ao gênero
+      Tityus. Bothriurus não tem o espinho sob o ferrão, presente em todos os Tityus.
+    risco: >-
+      Todas as espécies de escorpiões têm veneno e podem injetá-lo, mas apenas algumas poucas
+      têm veneno capaz de causar acidente clinicamente grave em seres humanos.
+    primeiros_socorros:
+      - Compressas mornas podem ajudar a aliviar a dor.
+    tratamento: null
+    fontes: ["guia, p. 97-100", "guia, p. 111", "guia, p. 163"]
+
+  lagartas_nao_urticantes:
+    nome: Lagarta não urticante
+    peconhento: false
+    importancia_saude: >-
+      Apenas duas famílias de lepidópteros (Megalopygidae e Saturniidae) têm importância médica
+      no Brasil pelos acidentes com suas lagartas, e apenas Lonomia tem relevância para a
+      saúde pública.
+    risco: null
+    primeiros_socorros:
+      - Em caso de contato, lave o local com água fria ou gelada.
+    tratamento: >-
+      Como pode se tratar de Lonomia, quem não levar a lagarta para identificação deve retornar
+      ao serviço de saúde se tiver sangramentos até 48 horas após o contato.
+    fontes: ["guia, p. 13", "guia, p. 123", "manual, p. 71", "guia, p. 163"]
+
+  diplopoda:
+    nome: Piolho-de-cobra / gongolo (Diplopoda)
+    peconhento: false
+    importancia_saude: >-
+      Não tem órgão para inoculação de veneno. Libera secreções tóxicas e irritantes pelas
+      laterais do corpo para repelir predadores.
+    risco: >-
+      O contato com as secreções pode causar ardência, bolhas, úlceras e inflamação; mãos e pés
+      em geral ficam apenas com a pele escurecida. A evolução é benigna e dispensa intervenção
+      médica.
+    primeiros_socorros:
+      - Lave o local com água para aliviar o incômodo.
+      - Se a secreção atingir os olhos, é indicado acompanhamento oftalmológico.
+    tratamento: null
+    fontes: ["guia, p. 139-141"]
+
+  syrphidae:
+    nome: Mosca Syrphidae
+    peconhento: false
+    importancia_saude: null
+    risco: null
+    primeiros_socorros: []
+    tratamento: null
+    fontes: []
+
+  meliponini:
+    nome: Abelha sem ferrão (Meliponini)
+    peconhento: false
+    importancia_saude: null
+    risco: null
+    primeiros_socorros: []
+    tratamento: null
+    fontes: []
