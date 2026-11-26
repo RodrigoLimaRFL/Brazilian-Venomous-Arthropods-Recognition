@@ -11,6 +11,10 @@ Conjuntos:
 
 Comparação dos tamanhos (mesmas épocas, imagem 640, lote e semente): AP50, AP75,
 AP50-95 e o ponto de melhor F1, no gabarito e na validação.
+Na rodada final, o YOLO11m (lote 16 no limite dos 8 GB da GPU) travou o computador duas
+vezes e foi retomado da época 15 com lote 8 e 2 workers (`train(resume=True, batch=8,
+workers=2)`); o Ultralytics acumula gradientes até o lote nominal de 64, então cada passo do
+otimizador continua vendo 64 imagens.
 
 Etapas (treinar e prever no ambiente .venv-det):
     python -m artropodes.deteccao.detector montar
