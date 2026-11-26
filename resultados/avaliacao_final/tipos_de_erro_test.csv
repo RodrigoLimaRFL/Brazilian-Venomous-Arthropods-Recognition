@@ -1,0 +1,9 @@
+tipo,imagens,imagens_sem_rejeicao
+peconhento_correto,1575,1604
+peconhento_como_outro_peconhento,2,9
+peconhento_como_inofensivo,11,29
+peconhento_nao_identificado,108,54
+inofensivo_correto,2219,2221
+inofensivo_como_peconhento,16,34
+inofensivo_como_outro_inofensivo,19,41
+inofensivo_nao_identificado,117,75
