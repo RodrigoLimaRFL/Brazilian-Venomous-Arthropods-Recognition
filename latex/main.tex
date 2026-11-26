@@ -176,7 +176,7 @@ Na terceira etapa, será feita a rejeição de entradas fora da distribuição: 
 
 Na última etapa, o risco e o tratamento associados à classe prevista não são aprendidos pelo modelo: são obtidos de uma tabela de consulta construída a partir de documentos oficiais do Ministério da Saúde \cite{brasil2024guia, funasa2001manual}, e serão exibidos juntamente com a confiança da predição e um aviso de que o sistema não substitui avaliação médica.
 
-A avaliação priorizará o \textit{recall} das classes peçonhentas, pois um falso negativo (classificar como inofensivo um animal perigoso) é mais custoso que um falso positivo. Nesse sentido, serão reportadas a matriz de confusão e as métricas por classe, além de uma métrica que penaliza de forma assimétrica os erros envolvendo espécies peçonhentas. Todas as avaliações finais serão feitas no conjunto de teste de contexto doméstico, que não será usado no ajuste de hiperparâmetros.
+A avaliação priorizará o \textit{recall} das classes peçonhentas, pois um falso negativo (classificar como inofensivo um animal perigoso) é mais custoso que um falso positivo. Nesse sentido, serão reportadas a matriz de confusão e as métricas por classe. Todas as avaliações finais serão feitas no conjunto de teste de contexto doméstico, que não será usado no ajuste de hiperparâmetros.
 
 % ---------- Referências ----------
 \bibliographystyle{abntex2-alf}
