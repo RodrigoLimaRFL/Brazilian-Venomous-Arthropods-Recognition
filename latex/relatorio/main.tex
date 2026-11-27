@@ -1,0 +1,241 @@
+% Template simples de relatório em ABNT
+% Compile: pdflatex -> bibtex -> pdflatex -> pdflatex
+% Permite quebrar URLs longas em hífens (ex.: referência do boletim epidemiológico)
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[article, 12pt, a4paper, oneside, brazil]{abntex2}
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{placeins}  % \FloatBarrier: mantém figuras/tabelas dentro da sua seção
+\usepackage[alf]{abntex2cite}  % citações e referências ABNT (autor-data)
+\usepackage{appendix}
+
+% Marcador de pendências (informação ou fonte faltando)
+\newcommand{\pendente}[1]{\textcolor{red}{[\textbf{Pendente:} #1]}}
+% Inconsistência com o que foi feito no trabalho (colocada antes do parágrafo a corrigir)
+\newcommand{\correcao}[1]{\par\noindent\textcolor{red}{[\textbf{Corrigir:} #1]}\par}
+
+% Margens ABNT: 3 cm (esq./sup.) e 2 cm (dir./inf.)
+\setlrmarginsandblock{3cm}{2cm}{*}
+\setulmarginsandblock{3cm}{2cm}{*}
+\checkandfixthelayout
+
+\OnehalfSpacing   % espaçamento 1,5
+\setlength{\parindent}{1.25cm}
+
+\begin{document}
+
+% ---------- Cabeçalho ----------
+\begin{center}
+  {\Large\bfseries Ferramenta de Aprendizado de Máquina para Reconhecimento de Artrópodes Brasileiros Peçonhentos}\\[1em]
+  Rodrigo de Freitas Lima\\
+  SCC0287 - Mineração de Dados Não Estruturados \\
+  São Carlos, \today
+\end{center}
+
+\vspace{1cm}
+
+%\tableofcontents*   % remova esta linha se não quiser sumário
+%\vspace{1cm}
+
+% ---------- Texto ----------
+\section{Introdução}
+O Brasil é um dos países com maior biodiversidade de fauna no mundo, tendo no total mais de 120 mil espécies catalogadas. Deste total, mais de 80\% das espécies pertencem ao filo Arthropoda, composto principalmente por insetos, aracnídeos, crustáceos, quilópodes e diplópodes. \cite{catalogofauna2024}\cite{barnes2026}
+
+A maioria dos artrópodes são inofensivos ao ser humano. Entretanto, algumas dessas espécies podem causar danos ao entrarem em contato com um ser humano. Em particular, uma das maiores causas de hospitalização devido a artrópodes no Brasil ocorre devido às espécies peçonhentas, como a aranha-marrom e o escorpião-amarelo. Entre os anos de 2020 e 2024, foram registrados mais de um milhão de acidentes causados por artrópodes peçonhentos em território brasileiro. Ademais, não existe um tratamento universal para esse tipo de acidente, pois ele varia de acordo com a espécie envolvida. \cite{Brasil2025AnimaisPeconhentos}
+
+\citeonline{magalhaes2023aranhas} comparou diversas arquiteturas de aprendizado de máquina para reconhecer espécies de aranhas, incluindo espécies peçonhentas. Já \citeonline{giambelluca2021fluorescence} desenvolveu uma metodologia baseada no algoritmo YOLO \cite{redmon2016lookonceunifiedrealtime} para a detecção de escorpiões no geral, sem classificação de espécie. Até onde sei, não existe nenhum trabalho que criou um modelo unificado para detecção de todos os artrópodes peçonhentos.
+
+\correcao{O sistema não reconhece espécies como saída principal: ele classifica em 17 classes (gêneros, famílias ou grupos, conforme a Tabela \ref{tab:classes}), e as espécies aparecem só como sugestões (top-5) para as classes-alvo. Ajustar ``as principais espécies'' para ``os principais grupos'' (ou ``gêneros'').}
+Nesse sentido, este trabalho propõe a criação de um programa, criado a partir de aprendizado de máquina, capaz de reconhecer as principais espécies de artrópodes peçonhentos existentes no Brasil, indicando os riscos ao entrar em contato com o animal identificado e o possível tratamento, a fim de auxiliar equipes médicas e possibilitar a identificação da espécie por leigos apenas através de uma foto.
+
+\section{Materiais}
+\subsection{Conjunto de Dados}
+
+A fim de criar e testar o modelo de aprendizado de máquina, foi necessária a criação de um \textit{dataset} contendo artrópodes peçonhentos brasileiros com imagens rotuladas. Para tal, foram coletadas observações de ciência cidadã da plataforma iNaturalist\footnote{\href{URL}{https://www.inaturalist.org/}}, com espécies do território brasileiro e fotografias de grau de qualidade \textit{research grade}(observações cuja identificação foi confirmada por consenso da comunidade). Serão utilizadas apenas imagens com as licenças abertas CC0, CC-BY e CC-BY-NC.
+
+Os táxons-alvo foram escolhidos a partir dos grupos responsáveis pelos principais acidentes com artrópodes peçonhentos no país, seguindo relatório do \citeonline{brasil2024guia}. Além das classes peçonhentas, também são inseridas espécies inofensivas semelhantes aos alvos (distratoras) e uma classe ``outro'', contendo artrópodes que não estão inseridos em nenhum dos outros dois grupos, com a finalidade de reduzir falsos positivos. A Tabela\ref{tab:classes} mostra os táxons-alvo e exemplos de distratores do conjunto de dados.
+
+\begin{table}[htb]
+  \centering
+  \caption{Grupos e táxons-alvo previstos para o conjunto de dados.}
+  \label{tab:classes}
+  \begin{tabular}{lll}
+    \toprule
+    Grupo & Táxons-alvo (peçonhentos) & Exemplos de distratores \\
+    \midrule
+    Aranhas & \textit{Loxosceles}, \textit{Phoneutria}, \textit{Latrodectus} & \textit{Pholcidae}, \textit{Lycosidae} \\
+    Escorpiões & \textit{Tityus} & \textit{Bothriurus} \\
+    Lagartas & \textit{Lonomia} & Lagartas não urticantes \\
+    Lacraias & \textit{Scolopendra} & Diplópodes (``piolhos-de-cobra'') \\
+    Himenópteros & Abelhas, vespas e formigas & \textit{Syrphidae}, \textit{Meliponini} \\
+    \bottomrule
+  \end{tabular}
+  \fonte{Elaborado pelo autor.}
+\end{table}
+
+\subsection{Modelos}
+\label{subsec:modelos}
+
+\correcao{A execução em CPU não foi testada: os dois tamanhos (YOLO11s e YOLO11m) foram treinados e avaliados só na GPU, e o YOLO11m também roda em CPU, só que mais devagar. Retirar ``capaz de rodar em CPU'' e ``que necessita de uma GPU'', ou medir o tempo em CPU antes de afirmar. O nome oficial do modelo é YOLO11 (sem ``v''). O ajuste do detector foi feito com uma única classe (``artrópode''), sem identificar o táxon.}
+Para a detecção do artrópode na imagem, foi realizado um ajuste sobre o YOLOv11\cite{khanam2024yolov11overviewkeyarchitectural}, um modelo de detecção de objetos baseado em redes neurais, com alta velocidade de inferência. Para os propósitos dessa pesquisa, foram utilizadas e comparadas as versões pequena, capaz de rodar em CPU, e média, que necessita de uma GPU.
+
+Já para a identificação da taxonomia do animal, foi realizado um ajuste sobre o BioCLIP2\cite{gu2025bioclip2}, modelo voltado para a classificação de imagens de organismos vivos no geral. Para os propósitos desta pesquisa, apenas a classificação de artrópodes é considerada útil.
+
+\subsection{\textit{Hardware}}
+
+\correcao{A GPU é a versão para notebook: NVIDIA GeForce RTX 4070 \textit{Laptop}, com 8 GB de memória. Esse limite de memória determinou decisões do trabalho (só os 4 últimos blocos do BioCLIP 2 foram ajustados; o YOLO11m teve o lote reduzido).}
+Para o hardware, foi utilizado um computador local, com 32 GB de RAM, processador Intel Core Ultra 9 185H (2.30 GHz) e GPU Nvidia RTX 4070.
+
+\section{Métodos}
+
+\subsection{Tratamento dos Dados}
+A coleta foi feita de forma automática via API do site iNaturalist, com filtros por país (Brasil), por qualidade (apenas observações \textit{research grade}) e por licença (aberta). As imagens foram baixadas em resolução intermediária. Ademais, imagens duplicadas, detectadas por meio de comparação do hashing perceptual, foram removidas.
+
+A partição entre treino, validação e teste foi feita por observador, para que fotografias do mesmo observador não apareçam em dois subconjuntos ao mesmo tempo, a fim de evitar vazamento de dados. Para o tratamento do desbalanceamento entre classes, foram usados um limite de observações por classe na coleta (descrito a seguir), uma função de perda de entropia cruzada ponderada, no classificador, com o peso de cada classe proporcional ao inverso da raiz quadrada da sua frequência no treino, e aumento de dados (recorte aleatório redimensionado, mantendo entre 70\% e 100\% da área, e espelhamento horizontal).
+
+\correcao{Os níveis usados foram grupo (6: aranhas, escorpiões, lagartas, lacraias, himenópteros e ``outro'', com os distratores no grupo do alvo que imitam, como os diplópodes em lacraias), classe (as 17 da Tabela \ref{tab:estatisticas}) e espécie, não ``grupo, gênero e espécie''. A classe nem sempre é um gênero: abelhas, vespas e formigas são famílias, \textit{Pholcidae} e \textit{Lycosidae} são famílias e Diplopoda é uma classe zoológica.}
+Os rótulos foram organizados de forma hierárquica (grupo, gênero e espécie), seguindo a metodologia proposta por \citeonline{luong_spiderid}, que adotam classificação por gênero em aranhas, visto que a identificação em nível de gênero pode ser suficiente para a identificação do risco da espécie, e a distinção entre espécies muito semelhantes pode exigir características que não são trivialmente detectadas em fotografias.
+
+O conjunto de dados resultante foi construído a partir de 30.321 observações coletadas em outubro de 2026, coletando uma imagem por observação (caso haja mais de uma imagem na observação, a primeira foi coletada). Para cada classe, escolheu-se de maneira aleatória até 2.000 observações não classificadas explicitamente como contexto doméstico (com exceção da classe ``outro'', que teve 5.000 imagens separadas), além de todas as observações de contexto doméstico disponíveis.
+
+Para a classificação de imagens domésticas, foram separadas as observações de projetos do iNaturalist dedicados à gravação da fauna de residências (como o projeto \textit{Never Home Alone} e projetos brasileiros do tipo ``Invertebrados da minha casa'' e ``Quintal de casa'') ou marcadas explicitamente que o animal foi encontrado dentro de casa. Esse tipo de observação é escasso, e portanto foi necessário dividir o conjunto em quatro subconjuntos: treino, validação e teste, com 70\%, 15\% e 15\% das observações não classificadas como domésticas, mais o teste doméstico\footnote{Este subconjunto é formado apenas por fotografias explicitamente definidas como domésticas no iNaturalist. Devido a isso, os outros subconjuntos também contém, em proporção não calculada, fotos domésticas que não foram rotuladas como tal.}. Para evitar vazamento, os observadores com fotografias domésticas aparecem apenas no teste doméstico, e as suas 875 fotografias não classificadas como domésticas foram descartadas. Após esse tratamento, o conjunto final possui 29.411 imagens, provindas de 6.205 observadores, distribuídas conforme a Tabela \ref{tab:estatisticas}.
+
+\begin{table}[htb]
+  \centering
+  \caption{Número de imagens por classe e subconjunto, número de observadores e número de espécies distintas no conjunto de dados final.}
+  \label{tab:estatisticas}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Classe & Papel & Treino & Valid. & Teste & Teste dom. & Total & Observ. & Espécies \\
+    \midrule
+    \textit{Loxosceles} & Alvo & 338 & 73 & 72 & 4 & 487 & 182 & 13 \\
+    \textit{Phoneutria} & Alvo & 686 & 147 & 149 & 3 & 985 & 511 & 8 \\
+    \textit{Latrodectus} & Alvo & 1.358 & 291 & 295 & 23 & 1.967 & 829 & 5 \\
+    \textit{Tityus} & Alvo & 1.069 & 235 & 237 & 5 & 1.546 & 829 & 36 \\
+    \textit{Lonomia} (larvas) & Alvo & 7 & 1 & 2 & 1 & 11 & 11 & 1 \\
+    \textit{Scolopendra} & Alvo & 119 & 26 & 37 & 0 & 182 & 119 & 3 \\
+    Abelhas (Apidae\textsuperscript{a}) & Alvo & 1.332 & 308 & 290 & 118 & 2.048 & 1.236 & 83 \\
+    Vespas (Vespidae) & Alvo & 1.348 & 289 & 305 & 80 & 2.022 & 922 & 91 \\
+    Formigas (Formicidae) & Alvo & 1.346 & 302 & 309 & 41 & 1.998 & 893 & 148 \\
+    \midrule
+    \textit{Pholcidae} & Distrator & 1.002 & 215 & 232 & 40 & 1.489 & 717 & 22 \\
+    \textit{Lycosidae} & Distrator & 1.334 & 292 & 301 & 24 & 1.951 & 1.063 & 18 \\
+    \textit{Bothriurus} & Distrator & 195 & 42 & 45 & 2 & 284 & 113 & 6 \\
+    Lagartas não urticantes\textsuperscript{b} & Distrator & 1.317 & 296 & 296 & 60 & 1.969 & 952 & 274 \\
+    Diplópodes (Diplopoda) & Distrator & 745 & 177 & 192 & 6 & 1.120 & 682 & 13 \\
+    \textit{Syrphidae} & Distrator & 1.187 & 255 & 279 & 65 & 1.786 & 688 & 80 \\
+    \textit{Meliponini} & Distrator & 1.288 & 370 & 293 & 130 & 2.081 & 937 & 69 \\
+    \midrule
+    Outro & Outro & 3.313 & 779 & 733 & 2.660 & 7.485 & 2.008 & 2.124 \\
+    \midrule
+    \textbf{Total} & & \textbf{17.984} & \textbf{4.098} & \textbf{4.067} & \textbf{3.262} & \textbf{29.411} & \textbf{6.205} & \textbf{2.817} \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \raggedright\textsuperscript{a} Exceto Meliponini. \textsuperscript{b} Larvas de Lepidoptera, exceto Saturniidae, Megalopygidae e Limacodidae.
+  \fonte{Elaborado pelo autor.}
+\end{table}
+
+Nota-se que o conjunto é fortemente desbalanceado. Enquanto a classe ``outro'' possui 7.485 imagens, \textit{Lonomia} possui apenas 11, \textit{Scolopendra} 182, \textit{Bothriurus} 284 e \textit{Loxosceles} 487. Não obstante, uma única espécie pode dominar as observações de uma classe: \textit{Latrodectus geometricus} representa 95,1\% das imagens de \textit{Latrodectus}, \textit{Scolopendra viridicornis} 92,3\% das de \textit{Scolopendra} e \textit{Apis mellifera} 70,9\% das de abelhas.
+
+\iffalse
+
+
+\begin{figure}[htb]
+  \centering
+  \caption{Número de imagens por classe, por subconjunto.}
+  \label{fig:imagens_classe}
+  \includegraphics[width=\textwidth]{images/imagens_por_classe.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
+
+A contribuição dos observadores segue uma distribuição de cauda longa: a mediana é de uma imagem por observador, e 3.328 observadores contribuíram com uma única imagem, mas os 10\% mais ativos respondem por 64,4\% das imagens, e um único observador contribuiu com 1.683 (5,7\% do total), como mostra a Figura \ref{fig:observadores}. Essa concentração reforça a necessidade da divisão por observador.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Concentração das imagens por observador: proporção acumulada das imagens em função da proporção acumulada dos observadores, ordenados do que mais contribuiu ao que menos contribuiu.}
+  \label{fig:observadores}
+  \includegraphics[width=\textwidth]{images/concentracao_observadores.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
+
+O teste doméstico possui 3.262 imagens de 148 observadores, mas é menos representativo que os demais subconjuntos: 81,5\% das suas imagens pertencem à classe ``outro'', apenas 275 pertencem a classes-alvo, e um único observador contribuiu com 51,6\% delas (Figura \ref{fig:testes}). \textit{Scolopendra} não possui nenhuma imagem doméstica, e \textit{Lonomia}, \textit{Bothriurus}, \textit{Phoneutria}, \textit{Loxosceles} e \textit{Tityus} possuem no máximo cinco cada. Assim, as métricas por classe nesse subconjunto terão alta variância para a maioria das classes peçonhentas.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Proporção das imagens de cada classe no teste por observador e no teste doméstico.}
+  \label{fig:testes}
+  \includegraphics[width=\textwidth]{images/proporcao_testes.pdf}
+  \fonte{Elaborado pelo autor.}
+\end{figure}
+
+Quanto às licenças, 74,6\% das imagens são CC-BY-NC, 22,2\% são CC-BY e 3,3\% são CC0. Por conter imagens CC-BY-NC, o conjunto só pode ser utilizado para fins não comerciais, e a atribuição de cada imagem, armazenada nos metadados, deve ser preservada.
+\fi
+\FloatBarrier
+\subsection{Arquitetura do Modelo}
+O sistema proposto é composto por quatro etapas. Na primeira, um detector YOLO, descrito em \ref{subsec:modelos}, localiza o artrópode na imagem e gera um recorte. O uso de YOLO para localizar artrópodes em fotografias foi avaliado por \citeonline{stark2023yolo}, que obtiveram acurácia entre 93\% e 97\% em oito grupos taxonômicos. 
+
+\correcao{Mesma questão da hierarquia: grupo, classe e espécie (não ``gênero''). O ajuste também não foi do modelo inteiro: só os 4 últimos blocos do codificador de imagem, com uma cabeça linear para grupo e outra para classe; a espécie é prevista pela similaridade com os \textit{embeddings} de texto dos nomes científicos (detalhado na Seção \ref{subsec:classificador}).}
+Na segunda etapa, o recorte é classificado por um modelo de visão pré-treinado com ajuste fino. Foi utilizado como \textit{backbone} o BioCLIP 2 \cite{gu2025bioclip2}, descrito em \ref{subsec:modelos}, ajustado com base nas classificação hierárquicas (grupo, gênero e espécie). 
+
+\correcao{O limiar não é uma confiança de 1 p.p.: ele é aplicado ao \textit{energy score}, e o 1 p.p. é a queda máxima aceita no \textit{recall} médio das classes peçonhentas na validação ao escolhê-lo (o mais rejeitador que respeita essa queda; limiar resultante $E > -6{,}55$). O usuário ajusta essa perda máxima, ou passa o limiar de energia diretamente. Também falta dizer que o sistema responde ``não identificado'' quando o detector não encontra nenhum artrópode.}
+Na terceira etapa, foi feita a rejeição de entradas fora da distribuição: se a confiança da predição for inferior a um limiar (padrão: 1 p.p., podendo ser definido pelo usuário do modelo), ou se o animal não pertencer a nenhuma classe-alvo, o sistema responderá ``não identificado''. Como medida de confiança, foi utilizado o \textit{energy score} \cite{liu2020energy}, calculado a partir dos \textit{logits} do classificador, que é menos suscetível ao excesso de confiança da saída \textit{softmax}.
+
+Na última etapa, o risco e o tratamento associados à classe predita não são determinados pelo modelo, mas sim obtidos através de uma \textit{look-up table} construída a partir de documentos oficiais do Ministério da Saúde \cite{brasil2024guia, funasa2001manual}, e são exibidos juntamente com a confiança da predição e um aviso de que o sistema não substitui avaliação médica.
+
+% ======================================================================
+% RASCUNHO (a partir daqui): partes que faltavam, escritas a partir dos
+% resultados em resultados/ do repositório. Revisar o texto.
+% ======================================================================
+
+\subsection{Treino dos Modelos}
+\label{subsec:classificador}
+Como o iNaturalist não fornece caixas delimitadoras, elas foram geradas, com uma única classe (``artrópode''), pelo Grounding DINO, escolhido entre quatro detectores \textit{zero-shot} num gabarito de 200 imagens com caixas desenhadas manualmente (AP50 de 92,9\%). As imagens com alguma caixa de confiança $\geq 0{,}65$ foram aceitas automaticamente (80,5\% do conjunto); as demais foram revisadas, integralmente nos testes e parcialmente no treino e na validação, cujo erro de rótulo foi estimado entre 5\% e 7\%. O YOLO11s e o YOLO11m, pré-treinados no COCO, foram ajustados por 40 épocas; no sistema, mantém-se a maior caixa acima do limiar de melhor F1 na validação, com 10\% de margem.
+
+No BioCLIP 2, foram ajustados apenas os 4 últimos blocos do codificador de imagem, com cabeças lineares para grupo e classe. A espécie é prevista pela similaridade com os \textit{embeddings} de texto dos nomes científicos das 864 espécies das classes-alvo, combinando o modelo ajustado e o original ($\alpha = 0{,}5$, escolhido na validação). O treino usou AdamW, lote de 32 e 10 épocas, e foi usado o modelo da última época. \pendente{Justificar a época 10: na validação, o \textit{recall} médio das peçonhentas foi máximo na época 2 (98,95\% contra 98,72\%).}
+
+Na avaliação, que usa só o teste e o teste doméstico, a resposta ``não identificado'' é considerada correta para a classe ``outro''. O \textit{recall} agregado das peçonhentas é reportado com intervalo de confiança de 95\% de Wilson.
+
+\section{Resultados e Discussão}
+
+O YOLO11m foi escolhido por ser superior na validação (AP50 de 90,5\% contra 89,7\% do YOLO11s) e equivalente no gabarito (88,0\% contra 87,9\%). O seu \textit{recall} na validação foi menor em vespas (70,5\%), formigas (75,4\%) e \textit{Meliponini} (64,9\%). Na validação, a rejeição com perda máxima de 1 p.p. rejeitou 3,3\% das imagens e reduziu os peçonhentos aceitos como inofensivos de 18 para 10. A Tabela \ref{tab:sistema} mostra o sistema completo nos testes.
+
+\begin{table}[htb]
+  \centering
+  \caption{Sistema completo nos conjuntos de teste, sem e com a rejeição por \textit{energy score}.}
+  \label{tab:sistema}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrrr}
+    \toprule
+    Conjunto & Rejeição & Acurácia & \textit{Recall} peç. (IC 95\%) & Peç.$\to$inof. & Inof.$\to$peç. \\
+    \midrule
+    Teste & Não & 94,0\% & 94,6\% (93,4--95,6\%) & 29 & 34 \\
+    Teste & Sim & 93,3\% & 92,9\% (91,5--94,0\%) & 11 & 16 \\
+    Teste dom. & Não & 94,2\% & 93,5\% (89,9--95,8\%) & 7 & 60 \\
+    Teste dom. & Sim & 96,0\% & 92,0\% (88,2--94,7\%) & 4 & 34 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \raggedright Imagens peçonhentas: 1.696 no teste e 275 no teste doméstico.
+  \fonte{Elaborado pelo autor.}
+\end{table}
+
+A rejeição troca erros graves por ``não identificado'': no teste, os peçonhentos dados como inofensivos caem de 29 para 11, ao custo de 1,7 p.p. de \textit{recall}. Dos 108 peçonhentos não identificados no teste, 54 não foram detectados, 47 foram rejeitados pela energia e 7 foram previstos como ``outro''. No teste doméstico, os 4 peçonhentos dados como inofensivos são abelhas previstas como \textit{Meliponini}, e a maior parte dos alarmes falsos vem da classe ``outro'' (por exemplo, aranhas dos gêneros \textit{Parasteatoda} e \textit{Nephilingis} previstas como \textit{Latrodectus}). Na espécie, o top-1 no teste foi de 67,9\% com o BioCLIP 2 original, 85,0\% com o ajustado e 84,4\% com a combinação, cujo ganho na validação não se repetiu.
+
+\section{Conclusão}
+Este trabalho construiu um conjunto de dados de artrópodes peçonhentos brasileiros e um sistema que, a partir de uma foto, detecta o animal, classifica-o, rejeita entradas duvidosas e exibe o risco segundo documentos do Ministério da Saúde. No teste, o sistema reconheceu 92,9\% dos peçonhentos e deu como inofensivos 11 de 1.696. As principais limitações são a detecção em vespas, formigas e \textit{Meliponini}, a confusão entre abelhas com e sem ferrão, as classes raras (\textit{Lonomia}, \textit{Scolopendra}) e o teste doméstico pequeno e desbalanceado.
+
+% ---------- Referências ----------
+\bibliographystyle{abntex2-alf}
+\bibliography{referencias}
+
+\end{document}
