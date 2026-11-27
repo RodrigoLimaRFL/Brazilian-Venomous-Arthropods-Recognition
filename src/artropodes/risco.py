@@ -18,9 +18,10 @@ from pathlib import Path
 
 import yaml
 
+from artropodes.sistema import CAMPOS_RISCO as CAMPOS
+from artropodes.sistema import NAO_IDENTIFICADO, resposta_risco
+
 TABELA = Path("configs/risco.yaml")
-NAO_IDENTIFICADO = "nao_identificado"
-CAMPOS = ("importancia_saude", "risco", "primeiros_socorros", "tratamento", "fontes")
 
 
 @lru_cache(maxsize=None)
@@ -30,15 +31,7 @@ def carregar(caminho: str | Path = TABELA) -> dict:
 
 def resposta(classe: str, confianca: float | None = None, tabela: dict | None = None) -> dict:
     """O que o sistema exibe para a classe prevista (ou "não identificado")."""
-    t = tabela or carregar()
-    base = {"classe": classe, "confianca": confianca, "aviso": t["aviso"],
-            "primeiros_socorros_gerais": list(t["primeiros_socorros_gerais"])}
-    if classe == NAO_IDENTIFICADO:
-        return {**base, "nome": "Não identificado", "peconhento": None,
-                **{c: None for c in CAMPOS if c not in ("primeiros_socorros", "fontes")},
-                "primeiros_socorros": [], "fontes": ["guia, p. 163-164"]}
-    c = t["classes"][classe]
-    return {**base, "nome": c["nome"], "peconhento": c["peconhento"], **{k: c[k] for k in CAMPOS}}
+    return {"classe": classe, "confianca": confianca, **resposta_risco(classe, tabela or carregar())}
 
 
 def texto(r: dict) -> str:
