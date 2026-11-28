@@ -84,6 +84,22 @@ modelo = YOLO(hf_hub_download("{REPO}", "yolo11m.pt"))
 caixas = modelo.predict("foto.jpg", conf=0.37)[0].boxes
 ```
 
+## Anotações e artefatos intermediários (backup)
+
+Cópia do que, no projeto, fica em `data/` (fora do git), para reproduzir o trabalho sem
+refazer a anotação nem o processamento em GPU:
+
+- `anotacoes/anotacao/`: caixas da pré-anotação e finais (`preanotacao/caixas_finais.parquet`,
+  `imagens_finais.parquet`), gabarito de 200 imagens (`gabarito/`) e exports das revisões;
+- `anotacoes/label-studio/`: exports JSON de todos os projetos do Label Studio e as tarefas
+  importadas (o nome do anotador foi substituído por "anotador"; o banco local não é publicado);
+- `intermediarios/classificador/`: checkpoint completo da época 10 (`ultimo.pt`), saídas e
+  logits usados na avaliação, `combinacao.json`, `rejeicao.json` e vocabulário;
+- `intermediarios/recortes/`: tabela dos recortes e embeddings do BioCLIP 2 original;
+- `intermediarios/metadados/`: metadados da coleta, deduplicação e divisão;
+- `intermediarios/yolo/`: rodada preliminar (r1, com pesos) e rodada final (previsões,
+  conjuntos, logs e gráficos de treino; os pesos finais estão na raiz).
+
 ## Licença
 
 Os pesos derivam do YOLO11 da Ultralytics e são distribuídos sob AGPL-3.0. Os dados de
