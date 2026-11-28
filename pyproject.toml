@@ -23,6 +23,15 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "matplotlib"]
+# Ambiente de GPU usado no treino e na inferência (.venv-det); torch/torchvision com CUDA 12.8
+modelos = [
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "open_clip_torch==4.2.2",
+    "ultralytics==8.4.218",
+    "transformers==5.23.0",
+    "safetensors==0.8.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

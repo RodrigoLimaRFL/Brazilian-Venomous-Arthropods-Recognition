@@ -12,13 +12,13 @@ data/
 *.egg-info/
 
 # Artefatos de compilação do LaTeX
-latex/*.aux
-latex/*.bbl
-latex/*.blg
-latex/*.log
-latex/*.out
-latex/*.toc
-latex/*.synctex.gz
+latex/**/*.aux
+latex/**/*.bbl
+latex/**/*.blg
+latex/**/*.log
+latex/**/*.out
+latex/**/*.toc
+latex/**/*.synctex.gz
 !latex/images/*.pdf
 .venv-ls/
 .claude/
