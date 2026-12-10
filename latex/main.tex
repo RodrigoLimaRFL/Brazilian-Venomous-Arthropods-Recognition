@@ -194,7 +194,7 @@ Na última etapa, o risco e o tratamento associados à classe predita não são 
 \label{subsec:classificador}
 Para criação das caixas delimitadoras, foi utilizado o Grounding DINO \cite{liu2024groundingdinomarryingdino}, gerando as caixas com uma única classe (definida como ``artrópode''). As imagens cuja inferência gerou alguma caixa de confiança $\geq 0{,}65$ foram aceitas automaticamente (80,5\% do conjunto). As demais fotografias foram revisadas integralmente nos testes. No treino e na validação, foi feita uma revisão parcial, e portanto estima-se que o erro de rótulo seja entre 5\% e 7\%. O YOLO11s e o YOLO11m, foram ajustados por 40 épocas a partir do conjunto com as caixas delimitadoras. 
 
-A escolha do Grounding DINO foi feita a partir da comparação com outros detectores \textit{zero-shot}, ou seja, modelos capazes de localizar objetos descritos por texto sem a necessidade de treino no conjunto de dados. Para tal, foi construído um gabarito de 200 imagens com caixas anotadas manualmente, sobre o qual foi calculado o AP50 de cada modelo, conforme a Figura \ref{fig:zeroshot}. O Grounding DINO obteve o maior AP50 (92,9\%), seguido pelo OWLv2 \cite{minderer2023owlv2} nas versões \textit{large} (88,6\%) e \textit{base} (86,0\%) e pelo SAM 3 \cite{carion2026sam3} (82,8\%). Devido ao tamanho reduzido do gabarito, os intervalos de confiança se sobrepõem, e portanto a vantagem sobre o OWLv2 \textit{large} não é estatisticamente significativa. Não obstante, o Grounding DINO levou cerca de metade do tempo de inferência do OWLv2 \textit{large} (0,70 s contra 1,42 s por imagem).
+A escolha do Grounding DINO foi feita a partir da comparação com outros detectores \textit{zero-shot}, ou seja, modelos capazes de localizar objetos descritos por texto sem a necessidade de treino no conjunto de dados. Para tal, foi construído um gabarito de 200 imagens com caixas anotadas manualmente, sobre o qual foi calculado o AP50 de cada modelo. A Figura \ref{fig:zeroshot} apresenta esse valor para cada detector, juntamente do intervalo de confiança de 95\%. O Grounding DINO obteve o maior AP50 (92,9\%), seguido pelo OWLv2 \cite{minderer2023owlv2} nas versões \textit{large} (88,6\%) e \textit{base} (86,0\%) e pelo SAM 3 \cite{carion2026sam3} (82,8\%). Devido ao tamanho reduzido do gabarito, os intervalos de confiança se sobrepõem, e portanto a vantagem sobre o OWLv2 \textit{large} não é estatisticamente significativa. Não obstante, o Grounding DINO levou cerca de metade do tempo de inferência do OWLv2 \textit{large} (0,70 s contra 1,42 s por imagem).
 
 A estimativa do erro de rótulo no treino e na validação foi obtida a partir do erro medido em cada parte do conjunto, considerando como erro a imagem em que alguma caixa do gabarito não foi encontrada ou em que há uma caixa a mais. Nas 17.778 imagens de treino e validação aceitas automaticamente, o erro medido no gabarito foi de 4,9\%. Além dessas, 919 imagens foram aceitas por uma segunda regra, na qual um YOLO11s treinado com as imagens aceitas automaticamente e o Grounding DINO concordam em todas as caixas (IoU $\geq 0{,}8$), com erro de 4,4\% nas imagens revisadas. As 1.944 imagens restantes não foram revisadas, sendo mantidas as caixas do Grounding DINO com confiança $\geq 0{,}36$. Para essas imagens, o erro estimado a partir das revisões manuais foi de 9,7\%, mas chegou a 31,6\% nas 38 imagens do gabarito com a mesma faixa de confiança, e por isso foi considerado um intervalo. Considerando as 1.441 imagens revisadas manualmente como corretas, estima-se que entre 1.110 e 1.530 das 22.082 imagens de treino e validação possuam algum erro de rótulo, ou seja, entre 5,0\% e 6,9\%.
 
@@ -208,7 +208,7 @@ A estimativa do erro de rótulo no treino e na validação foi obtida a partir d
 
 No BioCLIP 2, foram ajustados apenas os 4 últimos blocos do \textit{encoder} de imagem, com cabeças lineares para grupo e classe. A espécie é prevista pela similaridade com os \textit{embeddings} de texto dos nomes científicos das 864 espécies das classes-alvo, combinando o modelo ajustado e o original ($\alpha = 0{,}5$, escolhido na validação). O treino usou AdamW, lote de 32 e 10 épocas, e foi usado o modelo gerado pelo treno na última época, pois a variação do \textit{recall} médio das peçonhentas na validação entre as épocas foi pequena, geralmente sendo menor que 1\%, mas a última época teve uma acurácia maior em relação à detecção de espécies.
 
-O peso $\alpha$ da combinação entre o modelo ajustado e o original também foi escolhido na validação, conforme a Figura \ref{fig:alfa}. Nessa combinação, a pontuação de cada espécie é a média ponderada das pontuações dos dois modelos, com peso $\alpha$ para o ajustado e $1-\alpha$ para o original. Como critério, foi utilizada a média do top-1 entre cinco faixas, definidas pelo número de fotos de treino de cada espécie, visto que o top-1 total é dominado pelas espécies mais frequentes. O valor $\alpha = 0{,}5$ obteve a maior média (59,9\%, contra 57,6\% do modelo ajustado sozinho), com o mesmo top-1 total (84,1\%). A diferença ocorre nas espécies raras: nas 69 imagens de espécies sem nenhuma foto de treino, o modelo original acertou 20,3\%, a combinação 10,1\% e o modelo ajustado apenas 4,3\%. Acredita-se que isso ocorra porque o ajuste fino aproxima os \textit{embeddings} de imagem das espécies vistas no treino.
+O peso $\alpha$ da combinação entre o modelo ajustado e o original também foi escolhido na validação, e a Figura \ref{fig:alfa} mostra, para cada valor de $\alpha$, o top-1 total e a média do top-1 entre as faixas de frequência das espécies. Nessa combinação, a pontuação de cada espécie é a média ponderada das pontuações dos dois modelos, com peso $\alpha$ para o ajustado e $1-\alpha$ para o original. Como critério, foi utilizada a média do top-1 entre cinco faixas, definidas pelo número de fotos de treino de cada espécie, visto que o top-1 total é dominado pelas espécies mais frequentes. O valor $\alpha = 0{,}5$ obteve a maior média (59,9\%, contra 57,6\% do modelo ajustado sozinho), com o mesmo top-1 total (84,1\%). A diferença ocorre nas espécies raras: nas 69 imagens de espécies sem nenhuma foto de treino, o modelo original acertou 20,3\%, a combinação 10,1\% e o modelo ajustado apenas 4,3\%. Acredita-se que isso ocorra porque o ajuste fino aproxima os \textit{embeddings} de imagem das espécies vistas no treino.
 
 \begin{figure}[htb]
   \centering
@@ -276,7 +276,7 @@ A Figura \ref{fig:matriz} apresenta a matriz de confusão do sistema completo no
   \centering
   \caption{Matriz de confusão do sistema completo (com rejeição) no conjunto de teste, em porcentagem de cada linha. Para a classe ``outro'', a resposta correta é ``não identificado''.}
   \label{fig:matriz}
-  \includegraphics[width=\textwidth]{images/07_matriz_confusao_test.pdf}
+  \includegraphics[width=0.92\textwidth]{images/07_matriz_confusao_test.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
 
@@ -288,7 +288,7 @@ A Figura \ref{fig:erros} apresenta os erros separados por tipo nos dois conjunto
   \centering
   \caption{Número de imagens por tipo de erro, sem e com rejeição, no teste e no teste doméstico.}
   \label{fig:erros}
-  \includegraphics[width=0.95\textwidth]{images/08_tipos_de_erro.pdf}
+  \includegraphics[width=0.85\textwidth]{images/08_tipos_de_erro.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
 
@@ -300,27 +300,27 @@ Na espécie, o top-1 no teste foi de 67,9\% com o BioCLIP 2 original, 85,0\% com
   \centering
   \caption{Top-1 da espécie no teste por faixa de número de fotos de treino da espécie, para o BioCLIP 2 original, o ajustado e a combinação usada no sistema.}
   \label{fig:faixa}
-  \includegraphics[width=0.78\textwidth]{images/09_especie_por_faixa_test.pdf}
+  \includegraphics[width=0.7\textwidth]{images/09_especie_por_faixa_test.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
 
-A Figura \ref{fig:especie_classe} apresenta o acerto da espécie por classe. \textit{Scolopendra} e \textit{Lonomia} obtiveram 100\% de acerto, porém possuem apenas duas e uma espécie no teste, respectivamente. Já os gêneros peçonhentos de aranhas e escorpiões estão entre os piores resultados, com 64,7\% em \textit{Loxosceles}, 67,3\% em \textit{Phoneutria} e 72,0\% em \textit{Tityus}. Não obstante, o ajuste fino teve grande impacto nessas classes, pois o modelo original acertava apenas 17,6\%, 39,5\% e 23,3\% delas, respectivamente.
+A Figura \ref{fig:especie_classe} apresenta o acerto da espécie por classe, comparando o BioCLIP 2 original, o ajustado e a combinação. \textit{Scolopendra} e \textit{Lonomia} obtiveram 100\% de acerto, porém possuem apenas duas e uma espécie no teste, respectivamente. Já os gêneros peçonhentos de aranhas e escorpiões estão entre os piores resultados, com 64,7\% em \textit{Loxosceles}, 67,3\% em \textit{Phoneutria} e 72,0\% em \textit{Tityus}. Não obstante, o ajuste fino teve grande impacto nessas classes, pois o modelo original acertava apenas 17,6\%, 39,5\% e 23,3\% delas, respectivamente.
 
 \begin{figure}[htb]
   \centering
   \caption{Top-1 da espécie por classe no teste, para o BioCLIP 2 original, o ajustado e a combinação usada no sistema.}
   \label{fig:especie_classe}
-  \includegraphics[width=0.85\textwidth]{images/12_especie_por_classe_test.pdf}
+  \includegraphics[width=0.75\textwidth]{images/12_especie_por_classe_test.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
 
-Entretanto, os erros dessas três classes raramente saem do gênero, conforme a Figura \ref{fig:natureza}. Em \textit{Tityus}, 97\% das previsões de espécie erradas correspondem a outra espécie do mesmo gênero, enquanto em \textit{Phoneutria} e \textit{Loxosceles} essa proporção é de 92\%. Como o risco exibido pelo sistema depende apenas da classe, um erro de espécie dentro do gênero não altera a orientação dada ao usuário. Já nos himenópteros, os erros dentro do mesmo gênero são menos comuns (45\% em abelhas e 39\% em formigas), visto que essas classes reúnem diversos gêneros. A confusão mais frequente do teste também ocorre nesse grupo, em que 15 das 21 imagens de \textit{Tetragonisca fiebrigi} foram previstas como \textit{T. angustula}.
+Entretanto, os erros dessas três classes raramente saem do gênero. A Figura \ref{fig:natureza} mostra, para cada classe, a proporção dos erros de espécie em que a espécie prevista pertence ao mesmo gênero, a outro gênero da mesma classe ou a outra classe. Em \textit{Tityus}, 97\% das previsões de espécie erradas correspondem a outra espécie do mesmo gênero, enquanto em \textit{Phoneutria} e \textit{Loxosceles} essa proporção é de 92\%. Como o risco exibido pelo sistema depende apenas da classe, um erro de espécie dentro do gênero não altera a orientação dada ao usuário. Já nos himenópteros, os erros dentro do mesmo gênero são menos comuns (45\% em abelhas e 39\% em formigas), visto que essas classes reúnem diversos gêneros. A confusão mais frequente do teste também ocorre nesse grupo, em que 15 das 21 imagens de \textit{Tetragonisca fiebrigi} foram previstas como \textit{T. angustula}.
 
 \begin{figure}[htb]
   \centering
   \caption{Distribuição dos erros de espécie do sistema no teste, por classe: espécie do mesmo gênero, de outro gênero da mesma classe ou de outra classe.}
   \label{fig:natureza}
-  \includegraphics[width=0.85\textwidth]{images/13_natureza_erros_especie_test.pdf}
+  \includegraphics[width=0.78\textwidth]{images/13_natureza_erros_especie_test.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
 
