@@ -284,15 +284,14 @@ A rejeição troca erros graves por ``não identificado''. No conjunto de teste,
 
 A Figura \ref{fig:erros} apresenta os erros separados por tipo nos dois conjuntos de teste. No teste, a rejeição reduziu à metade ou menos todos os tipos de troca entre classes, com as peçonhentas previstas como outra peçonhenta passando de 9 para 2, e os distratores ou imagens ``outro'' previstos como peçonhentos passando de 34 para 16. Entretanto, o número de peçonhentas não identificadas dobrou (de 54 para 108). No teste doméstico, a redução foi menor, e a maior parte dos erros continua sendo de distratores e imagens ``outro'' previstos como peçonhentos (60 sem rejeição e 34 com rejeição), o que pode ser explicado pela predominância da classe ``outro'' nesse subconjunto.
 
-\begin{figure}[htb]
+\clearpage
+\begin{figure}[!t]
   \centering
   \caption{Número de imagens por tipo de erro, sem e com rejeição, no teste e no teste doméstico.}
   \label{fig:erros}
-  \includegraphics[width=0.85\textwidth]{images/08_tipos_de_erro.pdf}
+  \includegraphics[width=0.75\textwidth]{images/08_tipos_de_erro.pdf}
   \fonte{Elaborado pelo autor.}
 \end{figure}
-
-\FloatBarrier
 \subsection{Identificação da Espécie}
 Na espécie, o top-1 no teste foi de 67,9\% com o BioCLIP 2 original, 85,0\% com o ajustado e 84,4\% com a combinação, cujo ganho na validação não se repetiu. A Figura \ref{fig:faixa} apresenta esse resultado separado pelo número de fotos de treino de cada espécie, considerando as 3.158 imagens do teste em que a espécie foi avaliada. Nota-se que o ajuste fino traz um ganho expressivo nas espécies frequentes, pois, nas espécies com 100 fotos ou mais, o top-1 sobe de 76,1\% no modelo original para 95,8\% no ajustado. Entretanto, nas espécies sem nenhuma foto de treino, o modelo original (31,6\%) supera o ajustado (21,5\%). A combinação recupera parte dessa perda (24,1\%) e supera levemente o modelo ajustado nas faixas entre 1 e 99 fotos, mas perde 1,9 p.p. nas espécies com 100 fotos ou mais, que somam 1.634 das 3.158 imagens, e por isso o top-1 total do sistema fica abaixo do modelo ajustado.
 
